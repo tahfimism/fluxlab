@@ -3,7 +3,7 @@
  * Uses dynamic import to keep bundle light.
  */
 import { lazy, Suspense, useMemo } from 'react';
-import { FrequencyPoint, IcVcePoint, TransientPoint } from '@/types/circuit';
+import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -28,11 +28,13 @@ interface PlotPaneProps {
   frequencyResponse: FrequencyPoint[];
   icVceCurves: IcVcePoint[][];
   transient: TransientPoint[];
+  xyPlots?: XYPlot[];
   operatingPoint?: { Vce: number; Ic: number };
   showIcVce: boolean;
+  showCustomPlots?: boolean;
 }
 
-export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingPoint, showIcVce }: PlotPaneProps) {
+export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, operatingPoint, showIcVce, showCustomPlots }: PlotPaneProps) {
   const bodeData = useMemo(() => {
     const freqs = frequencyResponse.map(p => p.frequency);
     const mag = frequencyResponse.map(p => p.magnitude_db);
@@ -46,52 +48,56 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
     <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
       <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
         {/* Bode Magnitude */}
-        <div className="border border-border rounded-sm">
-          <Plot
-            data={[{
-              x: bodeData.freqs,
-              y: bodeData.mag,
-              type: 'scatter',
-              mode: 'lines',
-              line: { color: PRIMARY, width: 2 },
-              name: '|H(f)| dB',
-            }]}
-            layout={{
-              ...commonLayout,
-              title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-              yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
-              height: 200,
-              showlegend: false,
-            }}
-            config={plotConfig}
-            style={{ width: '100%' }}
-          />
-        </div>
+        {frequencyResponse.length > 0 && (
+          <div className="border border-border rounded-sm">
+            <Plot
+              data={[{
+                x: bodeData.freqs,
+                y: bodeData.mag,
+                type: 'scatter',
+                mode: 'lines',
+                line: { color: PRIMARY, width: 2 },
+                name: '|H(f)| dB',
+              }]}
+              layout={{
+                ...commonLayout,
+                title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
+                xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+                yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
+                height: 200,
+                showlegend: false,
+              }}
+              config={plotConfig}
+              style={{ width: '100%' }}
+            />
+          </div>
+        )}
 
         {/* Bode Phase */}
-        <div className="border border-border rounded-sm">
-          <Plot
-            data={[{
-              x: bodeData.freqs,
-              y: bodeData.phase,
-              type: 'scatter',
-              mode: 'lines',
-              line: { color: SECONDARY, width: 2 },
-              name: '∠H(f) °',
-            }]}
-            layout={{
-              ...commonLayout,
-              title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-              yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
-              height: 200,
-              showlegend: false,
-            }}
-            config={plotConfig}
-            style={{ width: '100%' }}
-          />
-        </div>
+        {frequencyResponse.length > 0 && (
+          <div className="border border-border rounded-sm">
+            <Plot
+              data={[{
+                x: bodeData.freqs,
+                y: bodeData.phase,
+                type: 'scatter',
+                mode: 'lines',
+                line: { color: SECONDARY, width: 2 },
+                name: '∠H(f) °',
+              }]}
+              layout={{
+                ...commonLayout,
+                title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
+                xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+                yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
+                height: 200,
+                showlegend: false,
+              }}
+              config={plotConfig}
+              style={{ width: '100%' }}
+            />
+          </div>
+        )}
 
         {/* Ic-Vce Curves */}
         {showIcVce && icVceCurves.length > 0 && (
@@ -130,26 +136,55 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
           </div>
         )}
 
+        {/* Custom XY Plots */}
+        {showCustomPlots && xyPlots && xyPlots.map((plot) => (
+          <div key={plot.id} className="border border-border rounded-sm">
+            <Plot
+              data={plot.data.map((series, i) => ({
+                x: series.points.map(p => p.x),
+                y: series.points.map(p => p.y),
+                type: 'scatter',
+                mode: 'lines',
+                line: { color: i === 0 ? PRIMARY : i === 1 ? SECONDARY : `hsl(${12 + i * 40}, 80%, 55%)`, width: 2 },
+                name: series.name,
+              }))}
+              layout={{
+                ...commonLayout,
+                title: { text: plot.title, font: { size: 11, color: TEXT_COLOR } },
+                xaxis: { ...commonLayout.xaxis, title: { text: plot.xLabel, font: { size: 10 } } },
+                yaxis: { ...commonLayout.yaxis, title: { text: plot.yLabel, font: { size: 10 } } },
+                height: 220,
+                showlegend: plot.data.length > 1,
+                legend: { font: { size: 8 }, bgcolor: 'transparent' },
+              }}
+              config={plotConfig}
+              style={{ width: '100%' }}
+            />
+          </div>
+        ))}
+
         {/* Transient */}
-        <div className="border border-border rounded-sm">
-          <Plot
-            data={[
-              { x: transient.map(p => p.time), y: transient.map(p => p.v_in), type: 'scatter', mode: 'lines', line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
-              { x: transient.map(p => p.time), y: transient.map(p => p.v_out), type: 'scatter', mode: 'lines', line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
-            ]}
-            layout={{
-              ...commonLayout,
-              title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
-              yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
-              height: 200,
-              showlegend: true,
-              legend: { font: { size: 8 }, bgcolor: 'transparent' },
-            }}
-            config={plotConfig}
-            style={{ width: '100%' }}
-          />
-        </div>
+        {transient.length > 0 && (
+          <div className="border border-border rounded-sm">
+            <Plot
+              data={[
+                { x: transient.map(p => p.time), y: transient.map(p => p.v_in), type: 'scatter', mode: 'lines', line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
+                { x: transient.map(p => p.time), y: transient.map(p => p.v_out), type: 'scatter', mode: 'lines', line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
+              ]}
+              layout={{
+                ...commonLayout,
+                title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
+                xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
+                yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
+                height: 200,
+                showlegend: true,
+                legend: { font: { size: 8 }, bgcolor: 'transparent' },
+              }}
+              config={plotConfig}
+              style={{ width: '100%' }}
+            />
+          </div>
+        )}
       </div>
     </Suspense>
   );
