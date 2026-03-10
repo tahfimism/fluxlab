@@ -59,8 +59,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
             layout={{
               ...commonLayout,
               title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, type: 'log', title: 'Frequency (Hz)' },
-              yaxis: { ...commonLayout.yaxis, title: 'Magnitude (dB)' },
+              xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+              yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
               height: 200,
               showlegend: false,
             }}
