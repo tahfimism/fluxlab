@@ -140,8 +140,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
             layout={{
               ...commonLayout,
               title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, title: 'Time (ms)' },
-              yaxis: { ...commonLayout.yaxis, title: 'Voltage (mV)' },
+              xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
+              yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
               height: 200,
               showlegend: true,
               legend: { font: { size: 8 }, bgcolor: 'transparent' },
