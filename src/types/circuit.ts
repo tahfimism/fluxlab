@@ -21,6 +21,7 @@ export interface AnalysisFlags {
   dc_bias: boolean;
   small_signal: boolean;
   frequency_response: boolean;
+  custom_plots?: boolean;
 }
 
 export interface DerivationStep {
@@ -70,12 +71,31 @@ export interface TransientPoint {
   v_out: number;
 }
 
+export interface XYPoint {
+  x: number;
+  y: number;
+}
+
+export interface XYPlotData {
+  name: string;
+  points: XYPoint[];
+}
+
+export interface XYPlot {
+  id: string;
+  title: string;
+  xLabel: string;
+  yLabel: string;
+  data: XYPlotData[];
+}
+
 export interface SolverOutput {
   dc_bias: DCBiasResult;
   small_signal: SmallSignalResult;
   frequency_response: FrequencyPoint[];
   ic_vce_curves: IcVcePoint[][];
   transient: TransientPoint[];
+  xy_plots?: XYPlot[];
   derivation: DerivationStep[];
   operating_point?: { Vce: number; Ic: number };
 }

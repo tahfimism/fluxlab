@@ -78,8 +78,10 @@ export function CircuitLab() {
             frequencyResponse={output.frequency_response}
             icVceCurves={output.ic_vce_curves}
             transient={output.transient}
+            xyPlots={output.xy_plots}
             operatingPoint={output.operating_point}
             showIcVce={template.analysis.dc_bias}
+            showCustomPlots={template.analysis.custom_plots}
           />
         </div>
       </div>
