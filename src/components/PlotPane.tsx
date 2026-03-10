@@ -118,8 +118,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
               layout={{
                 ...commonLayout,
                 title: { text: 'Ic vs Vce', font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, title: 'Vce (V)' },
-                yaxis: { ...commonLayout.yaxis, title: 'Ic (mA)' },
+                xaxis: { ...commonLayout.xaxis, title: { text: 'Vce (V)', font: { size: 10 } } },
+                yaxis: { ...commonLayout.yaxis, title: { text: 'Ic (mA)', font: { size: 10 } } },
                 height: 220,
                 showlegend: true,
                 legend: { font: { size: 8 }, bgcolor: 'transparent' },
