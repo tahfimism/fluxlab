@@ -83,8 +83,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, operatingP
             layout={{
               ...commonLayout,
               title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
-              xaxis: { ...commonLayout.xaxis, type: 'log', title: 'Frequency (Hz)' },
-              yaxis: { ...commonLayout.yaxis, title: 'Phase (°)' },
+              xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+              yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
               height: 200,
               showlegend: false,
             }}
