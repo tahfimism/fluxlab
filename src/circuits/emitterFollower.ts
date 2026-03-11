@@ -20,6 +20,11 @@ export const emitterFollowerTemplate: CircuitTemplate = {
     { id: 'C2', type: 'capacitor', label: 'C₂ (output)', unit: 'µF', value: 10, min: 0.1, max: 100, step: 0.1, optional: true, enabled: true },
   ],
   analysis: { dc_bias: true, small_signal: true, frequency_response: true },
+  configExplanation: [
+    { title: 'Circuit Overview', content: 'The emitter follower (common-collector) provides near-unity voltage gain with very high input impedance and low output impedance, making it ideal as a buffer stage between high-impedance sources and low-impedance loads.' },
+    { title: 'Voltage Gain', content: 'Gain is slightly less than 1: A_v = R_E∥R_L / (r_e + R_E∥R_L). The output follows the input — hence "follower." No phase inversion occurs.' },
+    { title: 'Impedance Transformation', content: 'Z_in is very high (β × R_E), while Z_out is very low (r_e ∥ R_E/β). This impedance transformation is the primary purpose of this configuration.' },
+  ],
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));

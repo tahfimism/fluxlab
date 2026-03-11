@@ -15,6 +15,11 @@ export const rcLowPassTemplate: CircuitTemplate = {
     { id: 'Vin', type: 'voltage_source', label: 'V_in', unit: 'V', value: 1, min: 0.1, max: 10, step: 0.1 },
   ],
   analysis: { dc_bias: false, small_signal: false, frequency_response: true },
+  configExplanation: [
+    { title: 'Circuit Overview', content: 'A first-order passive RC low-pass filter passes low-frequency signals while attenuating frequencies above the cutoff. The cutoff frequency f_c = 1/(2πRC) defines the -3dB point.' },
+    { title: 'Frequency Response', content: 'Below f_c, signals pass with minimal attenuation. Above f_c, the output rolls off at -20 dB/decade. The phase shifts from 0° to -90° as frequency increases.' },
+    { title: 'Component Selection', content: 'Increasing R or C lowers the cutoff frequency. Choose values based on your desired passband — typical audio filters use R in kΩ range and C in nF to µF range.' },
+  ],
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
