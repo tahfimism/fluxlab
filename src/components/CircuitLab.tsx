@@ -16,7 +16,10 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronUp, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ChevronUp, ChevronDown, Share2 } from 'lucide-react';
+import { InteractiveSchematic } from './InteractiveSchematic';
+import { SweepAnalysisModal } from './SweepAnalysisModal';
+import { useToast } from '@/hooks/use-toast';
 
 function LeftPane({ template, params, options, lastChanged, updateParam, toggleOption, output, infoExpanded, setInfoExpanded }: any) {
   return (
@@ -86,17 +89,17 @@ function LeftPane({ template, params, options, lastChanged, updateParam, toggleO
   );
 }
 
-function CenterPane({ output, lastChanged, template }: any) {
+function CenterPane({ output, params, lastChanged, template }: any) {
   return (
     <div className="h-full flex flex-col overflow-hidden bg-background">
       <ScrollArea className="flex-1">
         {/* Schematic — scrolls with derivation */}
         <div className="p-4 border-b border-border">
           <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2 block">
-            Circuit Diagram
+            Interactive Circuit Diagram
           </span>
-          <div className="border border-dashed border-border/40 rounded-sm flex items-center justify-center bg-muted/5 h-[180px]">
-            <p className="text-[11px] text-muted-foreground/60 font-mono">Schematic — {template.name}</p>
+          <div className="rounded-sm flex items-center justify-center bg-[#0A0A0B] h-[240px] border border-border overflow-hidden">
+            <InteractiveSchematic circuitId={template.circuit_id} params={params} />
           </div>
         </div>
         {/* Derivation steps */}
@@ -167,12 +170,27 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
 
   const {
     circuitId, template, params, options, output, lastChanged,
-    switchCircuit, updateParam, toggleOption,
+    switchCircuit, updateParam, toggleOption, runSweep
   } = useCircuitSolver(defaultCircuitId);
 
   const handleSwitchCircuit = (id: string) => {
     switchCircuit(id);
     navigate(`/circuit/${id}`);
+  };
+
+  const { toast } = useToast();
+
+  const handleShare = () => {
+    const stateObj = { circuitId, params, options };
+    const base64 = btoa(JSON.stringify(stateObj));
+    const url = new URL(window.location.href);
+    url.searchParams.set('state', base64);
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      toast({
+        title: "Link Copied",
+        description: "Simulation state URL copied to clipboard.",
+      });
+    });
   };
 
   const useTabLayout = isMobile || tabMode;
@@ -199,7 +217,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
           </TabsContent>
           <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
-            <CenterPane output={output} lastChanged={lastChanged} template={template} />
+            <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} />
           </TabsContent>
           <TabsContent value="plots" className="m-0 h-full absolute inset-0">
             <RightPane output={output} template={template} />
@@ -237,6 +255,18 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
           </div>
         </div>
         <div className="flex items-center gap-1.5">
+          <SweepAnalysisModal template={template} runSweep={runSweep} />
+          <div className="h-4 w-px bg-border hidden sm:block mx-1" />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-[10px] font-mono font-bold text-muted-foreground hover:text-foreground gap-1.5"
+            onClick={handleShare}
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Share</span>
+          </Button>
+          <div className="h-4 w-px bg-border hidden sm:block mx-1" />
           <span className="text-[9px] font-mono text-muted-foreground/60 uppercase hidden md:inline tracking-wider">
             {template.category}
           </span>
@@ -274,9 +304,11 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
                 <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
               </div>
             )}
+
             <div className="flex-1 min-w-0 overflow-hidden">
               <CenterPane output={output} lastChanged={lastChanged} template={template} />
             </div>
+
             {rightPanelExpanded && (
               <div className="w-[35%] min-w-[280px] shrink-0 border-l border-border">
                 <RightPane output={output} template={template} />
