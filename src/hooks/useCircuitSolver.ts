@@ -6,7 +6,7 @@
 import React, { useState, useRef, useCallback, useMemo } from 'react';
 
 import { circuits } from '@/circuits';
-import { SolverOutput, SweepResult } from '@/types/circuit';
+import { SolverOutput, SweepResult, MonteCarloResult } from '@/types/circuit';
 import { snapToESeries, E24_VALUES } from '@/lib/eSeries';
 
 export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
@@ -187,6 +187,37 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     return { parameter: sweepParam, metric: metricPath, values, results };
   }, [entry, params, options]);
 
+  // Monte Carlo function
+  const runMonteCarlo = React.useCallback((tolerance: number, iterations: number, metricPath: string): MonteCarloResult => {
+    const results: MonteCarloResult['results'] = [];
+
+    for (let i = 0; i < iterations; i++) {
+      const mcParams = { ...params };
+      // Apply tolerance to all resistors and capacitors
+      template.components.forEach(c => {
+        if (c.type === 'resistor' || c.type === 'capacitor') {
+          const variance = 1 + (Math.random() * 2 - 1) * (tolerance / 100);
+          mcParams[c.id] = mcParams[c.id] * variance;
+        }
+      });
+
+      const r = entry.solver(mcParams, options);
+      let metric_value: number | undefined;
+      try {
+        const parts = metricPath.split('.');
+        // @ts-ignore
+        metric_value = parts.reduce((acc, part) => acc && acc[part], r);
+      } catch (e) {}
+
+      results.push({
+        iteration: i,
+        metric_value: typeof metric_value === 'number' ? metric_value : undefined,
+      });
+    }
+
+    return { metric: metricPath, tolerance, iterations, results };
+  }, [entry, params, options, template]);
+
   return {
     circuitId,
     template: entry.template,
@@ -200,6 +231,7 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     updateParam,
     toggleOption,
     runSweep,
+    runMonteCarlo,
     useESeries,
     setUseESeries,
   };

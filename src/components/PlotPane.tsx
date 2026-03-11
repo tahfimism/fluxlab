@@ -3,10 +3,10 @@
  * Uses dynamic import to keep bundle light.
  */
 import React, { lazy, Suspense, useMemo, useState, useDeferredValue } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, Activity } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
-
+import { Button } from '@/components/ui/button';
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -44,6 +44,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   const deferredXyPlots = useDeferredValue(xyPlots);
 
   const [expandedPlot, setExpandedPlot] = useState<{ title: string, data: any[], layout: any } | null>(null);
+  const [oscilloscopeMode, setOscilloscopeMode] = useState(false);
 
   const bodeData = useMemo(() => {
     const freqs = deferredFreqResponse.map(p => p.frequency);
@@ -251,17 +252,48 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
       <Dialog open={expandedPlot !== null} onOpenChange={(open) => !open && setExpandedPlot(null)}>
         <DialogContent className="max-w-[90vw] w-[1200px] h-[85vh] bg-[#0A0A0B] border-border text-foreground flex flex-col">
           <DialogHeader>
-            <DialogTitle className="text-sm font-mono tracking-widest uppercase text-primary">
-              {expandedPlot?.title}
-            </DialogTitle>
+            <div className="flex items-center justify-between pr-8">
+              <DialogTitle className="text-sm font-mono tracking-widest uppercase text-primary">
+                {expandedPlot?.title}
+              </DialogTitle>
+              {expandedPlot?.title === 'Transient Response' && (
+                <Button
+                  variant={oscilloscopeMode ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setOscilloscopeMode(!oscilloscopeMode)}
+                  className="h-7 text-[10px] font-mono gap-1"
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  Oscilloscope Mode
+                </Button>
+              )}
+            </div>
           </DialogHeader>
           <div className="flex-1 overflow-hidden mt-4">
             {expandedPlot && (
               <Plot
-                data={expandedPlot.data}
-                layout={{ ...expandedPlot.layout, height: undefined, autosize: true }}
+                data={oscilloscopeMode && expandedPlot.title === 'Transient Response' ? expandedPlot.data.map((d: any) => ({ ...d, line: { ...d.line, color: d.name.includes('V_out') ? '#00FF00' : '#009900' } })) : expandedPlot.data}
+                layout={{
+                  ...expandedPlot.layout,
+                  height: undefined,
+                  autosize: true,
+                  plot_bgcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#001a00' : expandedPlot.layout.plot_bgcolor,
+                  paper_bgcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#001a00' : expandedPlot.layout.paper_bgcolor,
+                  xaxis: {
+                    ...expandedPlot.layout.xaxis,
+                    gridcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#003300' : expandedPlot.layout.xaxis?.gridcolor,
+                  },
+                  yaxis: {
+                    ...expandedPlot.layout.yaxis,
+                    gridcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#003300' : expandedPlot.layout.yaxis?.gridcolor,
+                  }
+                }}
                 useResizeHandler={true}
-                config={plotConfig}
+                config={{
+                  ...plotConfig,
+                  displayModeBar: oscilloscopeMode && expandedPlot.title === 'Transient Response',
+                  modeBarButtonsToAdd: (oscilloscopeMode && expandedPlot.title === 'Transient Response') ? ['drawline', 'drawrect', 'eraseshape'] as any : [],
+                }}
                 style={{ width: '100%', height: '100%' }}
               />
             )}

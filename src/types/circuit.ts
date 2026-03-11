@@ -108,6 +108,13 @@ export interface SweepResult {
   results: { value: number; metric_value?: number }[];
 }
 
+export interface MonteCarloResult {
+  metric: string;
+  tolerance: number;
+  iterations: number;
+  results: { iteration: number; metric_value?: number }[];
+}
+
 export interface ConfigSection {
   title: string;
   content: string; // LaTeX or plain text
