@@ -159,22 +159,11 @@ function MobileConfigTab({ template }: any) {
 export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const leftPanelRef = useRef<ImperativePanelHandle>(null);
-  const rightPanelRef = useRef<ImperativePanelHandle>(null);
 
   const [leftPanelExpanded, setLeftPanelExpanded] = useState(true);
   const [rightPanelExpanded, setRightPanelExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(false);
-
-  const toggleLeftPanel = () => {
-    const panel = leftPanelRef.current;
-    if (panel) { leftPanelExpanded ? panel.collapse() : panel.expand(); }
-  };
-
-  const toggleRightPanel = () => {
-    const panel = rightPanelRef.current;
-    if (panel) { rightPanelExpanded ? panel.collapse() : panel.expand(); }
-  };
+  const [tabMode, setTabMode] = useState(false);
 
   const {
     circuitId, template, params, options, output, lastChanged,
@@ -186,17 +175,54 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
     navigate(`/circuit/${id}`);
   };
 
+  const useTabLayout = isMobile || tabMode;
+
+  const tabContent = (
+    <div className="w-full h-full flex flex-col">
+      <Tabs defaultValue="controls" className="w-full h-full flex flex-col">
+        <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
+          <TabsTrigger value="controls" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
+            Controls
+          </TabsTrigger>
+          <TabsTrigger value="derivations" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
+            Derivations
+          </TabsTrigger>
+          <TabsTrigger value="plots" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
+            Plots
+          </TabsTrigger>
+          <TabsTrigger value="config" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
+            Guide
+          </TabsTrigger>
+        </TabsList>
+        <div className="flex-1 overflow-hidden relative">
+          <TabsContent value="controls" className="m-0 h-full absolute inset-0">
+            <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
+          </TabsContent>
+          <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
+            <CenterPane output={output} lastChanged={lastChanged} template={template} />
+          </TabsContent>
+          <TabsContent value="plots" className="m-0 h-full absolute inset-0">
+            <RightPane output={output} template={template} />
+          </TabsContent>
+          <TabsContent value="config" className="m-0 h-full absolute inset-0">
+            <MobileConfigTab template={template} />
+          </TabsContent>
+        </div>
+      </Tabs>
+    </div>
+  );
+
   return (
     <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
       {/* Top Bar */}
       <div className="h-10 flex items-center justify-between px-2 md:px-3 border-b border-border shrink-0 bg-card/30">
         <div className="flex items-center gap-1.5 md:gap-3">
-          {!isMobile && (
+          {!useTabLayout && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground hidden md:flex"
-              onClick={toggleLeftPanel}
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              onClick={() => setLeftPanelExpanded(v => !v)}
               title={leftPanelExpanded ? "Hide Controls" : "Show Controls"}
             >
               {leftPanelExpanded ? <PanelLeftClose className="h-3.5 w-3.5" /> : <PanelLeftOpen className="h-3.5 w-3.5" />}
@@ -218,8 +244,19 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground hidden md:flex"
-              onClick={toggleRightPanel}
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              onClick={() => setTabMode(v => !v)}
+              title={tabMode ? "Column Layout" : "Tab Layout"}
+            >
+              {tabMode ? <Columns3 className="h-3.5 w-3.5" /> : <LayoutGrid className="h-3.5 w-3.5" />}
+            </Button>
+          )}
+          {!useTabLayout && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              onClick={() => setRightPanelExpanded(v => !v)}
               title={rightPanelExpanded ? "Hide Plots" : "Show Plots"}
             >
               {rightPanelExpanded ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
@@ -230,76 +267,22 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
 
       {/* Content */}
       <div className="flex flex-1 overflow-hidden">
-        {isMobile ? (
-          <div className="w-full h-full flex flex-col">
-            <Tabs defaultValue="controls" className="w-full h-full flex flex-col">
-              <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
-                <TabsTrigger value="controls" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
-                  Controls
-                </TabsTrigger>
-                <TabsTrigger value="derivations" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
-                  Derivations
-                </TabsTrigger>
-                <TabsTrigger value="plots" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
-                  Plots
-                </TabsTrigger>
-                <TabsTrigger value="config" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-2">
-                  Guide
-                </TabsTrigger>
-              </TabsList>
-              <div className="flex-1 overflow-hidden relative">
-                <TabsContent value="controls" className="m-0 h-full absolute inset-0">
-                  <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
-                </TabsContent>
-                <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
-                  <CenterPane output={output} lastChanged={lastChanged} template={template} />
-                </TabsContent>
-                <TabsContent value="plots" className="m-0 h-full absolute inset-0">
-                  <RightPane output={output} template={template} />
-                </TabsContent>
-                <TabsContent value="config" className="m-0 h-full absolute inset-0">
-                  <MobileConfigTab template={template} />
-                </TabsContent>
+        {useTabLayout ? tabContent : (
+          <>
+            {leftPanelExpanded && (
+              <div className="w-[280px] shrink-0 border-r border-border">
+                <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
               </div>
-            </Tabs>
-          </div>
-        ) : (
-          <ResizablePanelGroup direction="horizontal">
-            <ResizablePanel
-              ref={leftPanelRef}
-              defaultSize={25}
-              minSize={20}
-              maxSize={40}
-              collapsible={true}
-              onCollapse={() => setLeftPanelExpanded(false)}
-              onExpand={() => setLeftPanelExpanded(true)}
-              className="min-w-[280px] border-r border-border transition-all duration-300 ease-in-out"
-            >
-              <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
-            </ResizablePanel>
-
-            {leftPanelExpanded && <ResizableHandle withHandle />}
-
-            <ResizablePanel defaultSize={40} minSize={20}>
+            )}
+            <div className="flex-1 min-w-0 overflow-hidden">
               <CenterPane output={output} lastChanged={lastChanged} template={template} />
-            </ResizablePanel>
-
-            {rightPanelExpanded && <ResizableHandle withHandle />}
-
-            <ResizablePanel
-              ref={rightPanelRef}
-              defaultSize={35}
-              minSize={25}
-              maxSize={50}
-              collapsible={true}
-              collapsedSize={0}
-              onCollapse={() => setRightPanelExpanded(false)}
-              onExpand={() => setRightPanelExpanded(true)}
-              className={`border-l border-border transition-all duration-300 ease-in-out ${rightPanelExpanded ? 'min-w-[280px]' : 'min-w-0'}`}
-            >
-              <RightPane output={output} template={template} />
-            </ResizablePanel>
-          </ResizablePanelGroup>
+            </div>
+            {rightPanelExpanded && (
+              <div className="w-[35%] min-w-[280px] shrink-0 border-l border-border">
+                <RightPane output={output} template={template} />
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
