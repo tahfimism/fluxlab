@@ -60,11 +60,13 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent }: Deriv
           )}
 
           {/* Symbolic formula */}
-          <RenderLatex latex={step.latex} className="text-foreground mb-1" onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} />
+          <div className="overflow-x-auto pb-2">
+            <RenderLatex latex={step.latex} className="text-foreground mb-1" onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} />
+          </div>
 
           {/* Substituted values — highlighted */}
           {step.substituted && (
-            <div className="katex-highlight">
+            <div className="katex-highlight overflow-x-auto pb-2">
               <RenderLatex
                 latex={`\\textcolor{#FFD700}{${step.substituted}}`}
                 className="mb-1"
@@ -74,10 +76,12 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent }: Deriv
 
           {/* Result */}
           {step.result && (
-            <RenderLatex
-              latex={`\\boxed{${step.result}}`}
-              className="text-primary"
-            />
+            <div className="overflow-x-auto pb-2">
+              <RenderLatex
+                latex={`\\boxed{${step.result}}`}
+                className="text-primary"
+              />
+            </div>
           )}
         </div>
       ))}
