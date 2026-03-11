@@ -21,7 +21,12 @@ import { InteractiveSchematic } from './InteractiveSchematic';
 import { SweepAnalysisModal } from './SweepAnalysisModal';
 import { useToast } from '@/hooks/use-toast';
 
-function LeftPane({ template, params, options, lastChanged, updateParam, toggleOption, output, infoExpanded, setInfoExpanded }: any) {
+function LeftPane({ template, params, options, lastChanged, lastDirection, updateParam, toggleOption, output, infoExpanded, setInfoExpanded, useESeries, setUseESeries }: any) {
+  const activeInsight = React.useMemo(() => {
+    if (!template.insights || !lastChanged || !lastDirection) return null;
+    return template.insights.find((rule: any) => rule.paramId === lastChanged && rule.direction === lastDirection);
+  }, [template.insights, lastChanged, lastDirection]);
+
   return (
     <div className="h-full flex flex-col overflow-hidden bg-background relative">
       {/* Header */}
@@ -37,6 +42,39 @@ function LeftPane({ template, params, options, lastChanged, updateParam, toggleO
         sections={template.configExplanation || []}
         circuitName={template.name}
       />
+
+      {/* Concept Insights */}
+      {template.insights && template.insights.length > 0 && (
+        <div className="border-b border-border bg-muted/10">
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center justify-between w-full px-3 py-1.5 hover:bg-muted/20 transition-colors">
+              <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-secondary animate-pulse" />
+                Concept Insights
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="px-3 pb-3 space-y-2">
+              {activeInsight ? (
+                <div className="bg-background border border-border rounded-sm p-2 text-xs font-mono text-muted-foreground">
+                  <span className="text-secondary font-bold block mb-1">
+                    When {lastChanged} {lastDirection}s:
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[10px] leading-tight">
+                    {activeInsight.messages.map((msg: string, i: number) => (
+                      <li key={i}>{msg}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="text-[10px] font-mono text-muted-foreground/60 italic p-2 border border-border/50 border-dashed rounded-sm">
+                  Adjust a parameter to see its effect on circuit behavior.
+                </div>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+      )}
 
       {/* Parameters header */}
       <div className="px-3 py-1.5 bg-muted/20 border-b border-border shrink-0">
@@ -55,6 +93,8 @@ function LeftPane({ template, params, options, lastChanged, updateParam, toggleO
             lastChanged={lastChanged}
             onParamChange={updateParam}
             onToggle={toggleOption}
+            useESeries={useESeries}
+            onESeriesToggle={setUseESeries}
           />
         </div>
       </ScrollArea>
@@ -169,8 +209,8 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   const [tabMode, setTabMode] = React.useState(false);
 
   const {
-    circuitId, template, params, options, output, lastChanged,
-    switchCircuit, updateParam, toggleOption, runSweep
+    circuitId, template, params, options, output, lastChanged, lastDirection,
+    switchCircuit, updateParam, toggleOption, runSweep, useESeries, setUseESeries
   } = useCircuitSolver(defaultCircuitId);
 
   const handleSwitchCircuit = (id: string) => {
@@ -214,7 +254,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
         </TabsList>
         <div className="flex-1 overflow-hidden relative">
           <TabsContent value="controls" className="m-0 h-full absolute inset-0">
-            <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
+            <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} lastDirection={lastDirection} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} useESeries={useESeries} setUseESeries={setUseESeries} />
           </TabsContent>
           <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
             <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} />
@@ -301,7 +341,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
           <>
             {leftPanelExpanded && (
               <div className="w-[280px] shrink-0 border-r border-border">
-                <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
+                <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} lastDirection={lastDirection} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} useESeries={useESeries} setUseESeries={setUseESeries} />
               </div>
             )}
 
