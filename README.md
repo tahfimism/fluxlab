@@ -141,3 +141,4 @@ While the foundation is strong, the project requires architectural and UI/UX imp
   * *What problem it solves:* Beginners might be overwhelmed by seeing the final mathematical derivation and all charts at once.
   * *How it improves the product:* Guides students through the learning process, asking them to predict the outcome before showing the graph.
   * *Rough implementation idea:* Add a "Tutorial Mode" wrapper around `CircuitLab.tsx` that masks certain UI panes. It walks the user through steps: "First, set R1 to 10k... Now, what do you expect the DC bias to be?" with simple input validation before revealing the `DerivationPane`.
+
