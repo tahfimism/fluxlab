@@ -29,6 +29,7 @@ export interface DerivationStep {
   latex: string;            // symbolic formula with placeholders
   substituted?: string;     // formula with numeric values filled in
   result?: string;          // final numeric result string
+  description?: string;     // optional plain-text explanation for this step
 }
 
 export interface DCBiasResult {

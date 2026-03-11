@@ -1,202 +1,421 @@
-# Circuit Development Guide
+# Circuit Development Guide — Strict Template Reference
 
-This document explains how circuit components are structured, processed, and rendered in the FluxLab simulator. It serves as a comprehensive guide for adding new circuits to the application.
+> **Purpose:** This document is the single source of truth for creating new circuit files in this project. AI agents and developers MUST follow the exact types, field names, import paths, return shapes, and registration steps described here. Any deviation will cause TypeScript compilation errors and runtime failures.
 
-## 1. Overview
+---
 
-The pipeline for a circuit component follows a unidirectional flow from definition to rendering.
+## Table of Contents
 
-**Pipeline Flow:**
-`Circuit Definition → Parameter Input → Calculation Engine → Graph Generation → UI Rendering`
+1. [Golden Rules](#1-golden-rules)
+2. [TypeScript Types (Exact Definitions)](#2-typescript-types-exact-definitions)
+3. [File Naming & Location](#3-file-naming--location)
+4. [Circuit Template — Field-by-Field Specification](#4-circuit-template--field-by-field-specification)
+5. [Solver Function — Field-by-Field Specification](#5-solver-function--field-by-field-specification)
+6. [Derivation Steps — Formatting Rules](#6-derivation-steps--formatting-rules)
+7. [Registration in index.ts](#7-registration-in-indexts)
+8. [Complete Copy-Paste Templates](#8-complete-copy-paste-templates)
+9. [Common Mistakes & How to Avoid Them](#9-common-mistakes--how-to-avoid-them)
+10. [Checklist](#10-checklist)
 
-1.  **Circuit Definition:** A circuit is defined by a `CircuitTemplate` and a `SolverFn`. The template specifies the metadata (name, category), required components (resistors, voltage sources, BJT parameters), and the types of analysis supported.
-2.  **Parameter Input:** The user interacts with sliders and toggles in the `ControlPanel`. These inputs are managed by the `useCircuitSolver` hook, mapping directly to the `ComponentDef`s defined in the template.
-3.  **Calculation Engine:** The `SolverFn` is invoked whenever a parameter changes. It receives the current parameter values, executes all mathematical calculations, and returns a `SolverOutput` containing derived values, graph data points, and formatted step-by-step derivations.
-4.  **Graph Generation:** The calculation engine explicitly constructs datasets for plots (e.g., Bode plots, Ic vs Vce curves, transient responses, and custom XY plots).
-5.  **UI Rendering:** The React frontend consumes the `SolverOutput`. The `DerivationPane` renders the mathematical steps using KaTeX, while the `PlotPane` renders the generated datasets using Plotly.
+---
 
-## 2. Circuit File Structure
+## 1. Golden Rules
 
-Circuits are located in the `src/circuits/` directory. For simple circuits, a single file is often sufficient. For complex circuits, you can split definitions, calculations, and derivations into multiple files within a dedicated folder.
+These rules are **non-negotiable**. Breaking any of them WILL cause errors.
 
-### Basic Single-File Structure
+| #  | Rule |
+|----|------|
+| 1  | **Import path is always `'@/types/circuit'`** — never `'./types'`, `'../types/circuit'`, or any relative path. |
+| 2  | **Import only what exists.** The valid imports are: `CircuitTemplate`, `SolverFn`, `DerivationStep`, `SolverOutput`, `FrequencyPoint`, `IcVcePoint`, `TransientPoint`, `XYPlot`, `XYPlotData`, `XYPoint`. Never import a type that does not exist in `src/types/circuit.ts`. |
+| 3  | **Components use `value`, not `default`.** The field for the initial slider value is called `value`. |
+| 4  | **Components MUST include `type`.** Every `ComponentDef` requires a `type` field: `'resistor'`, `'capacitor'`, `'voltage_source'`, `'bjt'`, or `'parameter'`. |
+| 5  | **`configExplanation` is `ConfigSection[]`** — an array of `{ title: string, content: string }` objects. It is NOT an array of strings. |
+| 6  | **`derivation` uses `{ label, latex, substituted?, result? }`** — NOT `{ step, equation }` or any other shape. |
+| 7  | **The solver function type is `SolverFn`**, typed as `(params, options) => SolverOutput`. The solver MUST NOT define its own custom parameter types. |
+| 8  | **All `SolverOutput` fields are required** (even if empty). You must always return: `dc_bias`, `small_signal`, `frequency_response`, `ic_vce_curves`, `transient`, `derivation`. Optional fields: `xy_plots`, `operating_point`. |
+| 9  | **Export exactly two things** from each circuit file: the template (`export const xxxTemplate`) and the solver (`export const xxxSolver`). Both must be `export const`. |
+| 10 | **Register in `src/circuits/index.ts`** with a string key matching `circuit_id`. |
+
+---
+
+## 2. TypeScript Types (Exact Definitions)
+
+These are copied verbatim from `src/types/circuit.ts`. Your code MUST conform to these — do not invent new fields or change field names.
+
+### ComponentDef
+```typescript
+interface ComponentDef {
+  id: string;                        // Unique key, used in params object (e.g., 'VCC', 'RB', 'beta')
+  type: 'resistor' | 'capacitor' | 'voltage_source' | 'bjt' | 'parameter';
+  label: string;                     // Display label, supports LaTeX subscripts (e.g., 'V_{CC}', 'R_B', 'β')
+  unit: string;                      // Display unit (e.g., 'V', 'kΩ', 'µF', '' for dimensionless)
+  value: number;                     // ⚠️ DEFAULT VALUE — NOT called 'default'
+  min: number;                       // Slider minimum
+  max: number;                       // Slider maximum
+  step: number;                      // Slider step size
+  optional?: boolean;                // If true, adds a toggle to enable/disable this component
+  enabled?: boolean;                 // Default toggle state (only relevant if optional is true)
+  description?: string;              // Optional tooltip description
+}
 ```
-src/
-└── circuits/
-    ├── myNewCircuit.ts   # Contains CircuitTemplate and SolverFn
-    └── index.ts          # Registry where the circuit is exported
+
+### AnalysisFlags
+```typescript
+interface AnalysisFlags {
+  dc_bias: boolean;
+  small_signal: boolean;
+  frequency_response: boolean;
+  custom_plots?: boolean;            // Set to true if you use xy_plots
+}
 ```
 
-### Complex Multi-File Structure
+### ConfigSection
+```typescript
+interface ConfigSection {
+  title: string;                     // Section heading (e.g., 'Configuration Description')
+  content: string;                   // Explanation text (plain text or LaTeX)
+}
 ```
-src/
-└── circuits/
-    ├── amplifier/
-    │   ├── commonEmitter.ts  # Main export file (template + solver hookup)
-    │   ├── calculations.ts   # Heavy math logic
-    │   ├── graphs.ts         # Data formatting for Plotly
-    │   └── metadata.ts       # CircuitTemplate definition
-    └── index.ts
-```
-
-*   **`metadata.ts` (or main file):** Defines the `CircuitTemplate` (name, parameters, analysis flags).
-*   **`calculations.ts` (or main file):** Contains the `SolverFn` that processes inputs and generates `SolverOutput`.
-*   **`index.ts`:** The central registry (`src/circuits/index.ts`). Every new circuit *must* be imported and added to the `circuits` record here to appear in the application.
-
-## 3. Circuit Component Format
-
-Every circuit must export two main pieces: a `CircuitTemplate` and a `SolverFn`.
 
 ### CircuitTemplate
-Defines the static structure of the circuit.
-*   **`circuit_id`:** Unique string identifier (e.g., `'bjt_fixed_bias'`).
-*   **`name`:** Display name for the UI.
-*   **`category`:** Grouping category (e.g., `'dc_biasing'`, `'amplifiers'`).
-*   **`description`:** Short description shown in the UI.
-*   **`components`:** Array of `ComponentDef` objects defining the interactive parameters.
-*   **`analysis`:** Boolean flags (`dc_bias`, `small_signal`, `frequency_response`, `custom_plots`) indicating which UI panes and charts should be active.
-*   **`configExplanation`:** (Optional) Array of sections containing markdown/text explanations of the circuit design.
+```typescript
+interface CircuitTemplate {
+  circuit_id: string;                // Unique snake_case ID (e.g., 'bjt_fixed_bias_dc')
+  name: string;                      // Human-readable display name
+  category: string;                  // Grouping category (e.g., 'dc_biasing', 'analog_amplifier', 'basic_devices')
+  description: string;               // Short description for the UI
+  components: ComponentDef[];        // Interactive parameters
+  analysis: AnalysisFlags;           // Which UI panes to activate
+  configExplanation?: ConfigSection[];  // ⚠️ Array of { title, content } objects — NOT string[]
+}
+```
+
+### DerivationStep
+```typescript
+interface DerivationStep {
+  label: string;                     // Step title (e.g., 'Base Current')
+  latex: string;                     // Symbolic KaTeX formula (e.g., 'I_B = \\frac{V_{CC} - V_{BE}}{R_B}')
+  substituted?: string;              // Formula with numeric values plugged in
+  result?: string;                   // Final computed result string
+  description?: string;              // Plain-text explanation of what this step does and why
+}
+```
+
+### SolverOutput (COMPLETE — all fields shown)
+```typescript
+interface SolverOutput {
+  dc_bias: DCBiasResult;             // REQUIRED — use {} if not applicable
+  small_signal: SmallSignalResult;   // REQUIRED — use {} if not applicable
+  frequency_response: FrequencyPoint[];  // REQUIRED — use [] if not applicable
+  ic_vce_curves: IcVcePoint[][];     // REQUIRED — use [] if not applicable
+  transient: TransientPoint[];       // REQUIRED — use [] if not applicable
+  xy_plots?: XYPlot[];               // OPTIONAL — include only if custom_plots is true
+  derivation: DerivationStep[];      // REQUIRED — always include at least one step
+  operating_point?: { Vce: number; Ic: number };  // OPTIONAL — for Q-point marker on graphs
+}
+```
+
+### Supporting Data Types
+```typescript
+interface DCBiasResult {
+  Vth?: number; Rth?: number; Ib?: number; Ic?: number; Ie?: number;
+  Vce?: number; Vc?: number; Ve?: number;
+  [key: string]: number | undefined;  // Allows custom keys like ICsat, Vb, etc.
+}
+
+interface SmallSignalResult {
+  gm?: number; r_pi?: number; Av_midband?: number; Ai?: number;
+  Zin?: number; Zout?: number;
+  [key: string]: number | undefined;
+}
+
+interface FrequencyPoint { frequency: number; magnitude_db: number; phase_deg: number; }
+interface IcVcePoint { Vce: number; Ic: number; Ib: number; }
+interface TransientPoint { time: number; v_in: number; v_out: number; }
+interface XYPoint { x: number; y: number; }
+interface XYPlotData { name: string; points: XYPoint[]; }
+interface XYPlot { id: string; title: string; xLabel: string; yLabel: string; data: XYPlotData[]; }
+```
 
 ### SolverFn
-The calculation engine function.
-*   **Signature:** `(params: Record<string, number>, options: Record<string, boolean>) => SolverOutput`
-*   **Responsibility:** Takes the user's current `params` (keyed by component ID) and returns a complete `SolverOutput` object containing:
-    *   `dc_bias`, `small_signal`: Key-value pairs of calculated results.
-    *   `frequency_response`, `ic_vce_curves`, `transient`, `xy_plots`: Arrays of data points for the `PlotPane`.
-    *   `derivation`: Array of `DerivationStep` objects for the `DerivationPane`.
-    *   `operating_point`: Coordinates for the Q-point on the Ic-Vce graph.
-
-## 4. Parameter System
-
-Parameters are defined in the `components` array of the `CircuitTemplate`. They represent the interactive inputs (sliders, numeric fields) the user can adjust.
-
-**Parameter Schema (`ComponentDef`):**
-```js
-{
-  id: "RC",             // Unique key passed to the SolverFn
-  type: "resistor",     // 'resistor' | 'capacitor' | 'voltage_source' | 'bjt' | 'parameter'
-  label: "R_C",         // Display label (supports basic formatting)
-  unit: "kΩ",           // Display unit
-  value: 2.2,           // Default starting value
-  min: 0.1,             // Minimum allowed value
-  max: 50,              // Maximum allowed value
-  step: 0.1,            // Step size for the slider
-  optional?: boolean,   // If true, adds a toggle switch to enable/disable the component
-  enabled?: boolean     // Default state of the toggle switch
-}
+```typescript
+type SolverFn = (
+  params: Record<string, number>,
+  options: Record<string, boolean>
+) => SolverOutput;
 ```
 
-*   **Connection to Calculations:** The `id` string (e.g., `'RC'`) is used as the key in the `params` object passed to the `SolverFn`. If `value` is `2.2`, `params.RC` will be `2.2`. *Note: Remember to scale values appropriately in your solver if your UI units are kΩ or µF.*
+---
 
-## 5. Calculation Pipeline
+## 3. File Naming & Location
 
-The core logic resides in the `SolverFn`. It executes on every parameter change.
+| Convention | Example |
+|---|---|
+| Files go in `src/circuits/` | `src/circuits/bjtFixedBiasDC.ts` |
+| File names use **camelCase** | `bjtEmitterBiasDC.ts`, `rcLowPass.ts` |
+| One circuit per file (template + solver) | — |
+| Template export name: `export const <descriptiveName>Template` | `bjtFixedBiasDcTemplate` |
+| Solver export name: `export const <descriptiveName>Solver` | `bjtFixedBiasDcSolver` |
+| `circuit_id` uses **snake_case** | `'bjt_fixed_bias_dc'` |
 
-`inputs (params) → derived values → output values (SolverOutput) → UI Rendering`
+---
 
-1.  **Extract Inputs:** Read values from the `params` object and scale them to base units (e.g., Volts, Ohms, Farads) if necessary for calculations.
-    ```javascript
-    const VCC = params.VCC;
-    const RB = params.RB * 1e3; // Convert kΩ to Ω
-    ```
-2.  **Calculate:** Perform the necessary mathematical operations.
-    ```javascript
-    const Ib = (VCC - 0.7) / RB;
-    const Ic = params.beta * Ib;
-    ```
-3.  **Construct Output:** Pack the results into the `SolverOutput` structure.
-    ```javascript
-    return {
-      dc_bias: { Ib: Ib * 1e6, Ic: Ic * 1e3 }, // Formatted back for UI display
-      small_signal: {},
-      frequency_response: [],
-      ic_vce_curves: [],
-      transient: [],
-      derivation: [ /* ... */ ],
-    };
-    ```
-
-The returned `SolverOutput` is immediately pushed to the React state by the `useCircuitSolver` hook, triggering a re-render of the Summary, Derivation, and Plot panes.
-
-## 6. Graph Integration
-
-Graphs are generated by providing specific data structures in the `SolverOutput`. The `PlotPane` component automatically renders them if the data is present and the corresponding `analysis` flags are true in the `CircuitTemplate`.
-
-*   **Frequency Response (`frequency_response`):** Expects an array of `{ frequency, magnitude_db, phase_deg }`. Renders Bode Magnitude and Phase plots.
-*   **Ic-Vce Curves (`ic_vce_curves`):** Expects an array of arrays of `{ Vce, Ic, Ib }`. Each inner array represents a single curve for a specific base current. Renders the transistor characteristic curves.
-*   **Transient Response (`transient`):** Expects an array of `{ time, v_in, v_out }`. Renders a time-domain oscilloscope view.
-*   **Custom XY Plots (`xy_plots`):** Expects an array of `XYPlot` objects for any arbitrary data.
-    ```javascript
-    {
-      id: 'my_custom_plot',
-      title: 'Power Dissipation vs Vce',
-      xLabel: 'Vce (V)',
-      yLabel: 'Power (mW)',
-      data: [
-        { name: 'Transistor Power', points: [{x: 1, y: 10}, {x: 2, y: 20}] }
-      ]
-    }
-    ```
-
-## 7. Derivation & Educational Content
-
-The `DerivationPane` renders step-by-step mathematical explanations using KaTeX. The `derivation` array in `SolverOutput` drives this.
-
-**Formatting Rules (`DerivationStep`):**
-```javascript
-{
-  label: 'Base Current',                         // Title of the step
-  latex: 'I_B = \\frac{V_{CC} - V_{BE}}{R_B}',   // Symbolic formula (pure KaTeX)
-  substituted: `I_B = \\frac{12 - 0.7}{470k}`,   // Formula with numeric values inserted
-  result: `I_B = 24.04 \\text{ µA}`              // Final calculated result
-}
-```
-
-*   **Notation:** Use standard LaTeX formatting.
-*   **Highlighting:** The `DerivationPane` automatically applies a specific style (e.g., Kapton Yellow highlighting) to the `substituted` string to draw attention to the specific numbers being plugged in.
-*   **Placement:** The derivations appear sequentially in the center/main content area of the application.
-
-## 8. Complete Example Circuit
-
-This is a minimal, complete implementation of a Fixed Bias BJT circuit.
+## 4. Circuit Template — Field-by-Field Specification
 
 ```typescript
-// src/circuits/bjtFixedBiasExample.ts
-import { CircuitTemplate, SolverFn, DerivationStep } from '../types/circuit';
+export const myCircuitTemplate: CircuitTemplate = {
+  // 1. UNIQUE IDENTIFIER — snake_case, must match the key used in index.ts
+  circuit_id: 'my_circuit_id',
 
-// 1. Define Metadata and Parameters
-export const bjtFixedBiasTemplate: CircuitTemplate = {
-  circuit_id: 'bjt_fixed_bias_example',
-  name: 'BJT Fixed Bias Example',
+  // 2. DISPLAY NAME — shown in the UI sidebar/header
+  name: 'My Circuit Name',
+
+  // 3. CATEGORY — used for grouping in the sidebar
+  //    Known categories: 'dc_biasing', 'analog_amplifier', 'basic_devices'
   category: 'dc_biasing',
-  description: 'A basic fixed-base bias circuit using VCC and RB.',
+
+  // 4. DESCRIPTION — short text shown in UI
+  description: 'One-line description of what this circuit does.',
+
+  // 5. COMPONENTS — each becomes a slider in the control panel
   components: [
-    { id: 'VCC', type: 'voltage_source', label: 'V_CC', unit: 'V', value: 12, min: 3, max: 30, step: 0.5 },
-    { id: 'RB', type: 'resistor', label: 'R_B', unit: 'kΩ', value: 470, min: 10, max: 2000, step: 10 },
+    //  ┌─────── id: key in the params object passed to solver
+    //  │           ┌─── type: REQUIRED, one of the 5 allowed types
+    //  │           │                    ┌─── label: display text (supports LaTeX subscripts)
+    //  │           │                    │            ┌─── unit: display unit
+    //  │           │                    │            │       ┌── value: DEFAULT (⚠️ NOT 'default')
+    //  │           │                    │            │       │     ┌── min
+    //  │           │                    │            │       │     │    ┌── max
+    //  │           │                    │            │       │     │    │      ┌── step
+    { id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 },
+    { id: 'RB',  type: 'resistor',       label: 'R_B',    unit: 'kΩ', value: 240, min: 10, max: 2000, step: 1 },
+    { id: 'RC',  type: 'resistor',       label: 'R_C',    unit: 'kΩ', value: 2.2, min: 0.1, max: 20, step: 0.1 },
+    { id: 'beta', type: 'parameter',     label: 'β',      unit: '',   value: 50, min: 10, max: 300, step: 1 },
+    // Optional toggleable component:
+    // { id: 'CE', type: 'capacitor', label: 'C_E', unit: 'µF', value: 100, min: 0.1, max: 1000, step: 1, optional: true, enabled: true },
+  ],
+
+  // 6. ANALYSIS FLAGS — control which UI panes appear
+  analysis: {
+    dc_bias: true,             // Show DC bias results table
+    small_signal: false,       // Show small-signal results table
+    frequency_response: false, // Show Bode plot
+    custom_plots: false,       // Show custom XY plots (set true if returning xy_plots)
+  },
+
+  // 7. CONFIG EXPLANATION (optional) — educational text sections
+  //    ⚠️ MUST be ConfigSection[] = Array of { title: string, content: string }
+  //    ⚠️ NOT a string array
+  configExplanation: [
+    {
+      title: 'Configuration Description',
+      content: 'Explanation of this circuit topology and how it works.',
+    },
+    {
+      title: 'Notes and Considerations',
+      content: 'Important design notes, stability concerns, practical considerations.',
+    },
+  ],
+};
+```
+
+---
+
+## 5. Solver Function — Field-by-Field Specification
+
+```typescript
+// ⚠️ Type is SolverFn — do NOT write a custom function signature
+export const myCircuitSolver: SolverFn = (params, options) => {
+  // ─── STEP 1: EXTRACT & SCALE INPUTS ───
+  // params keys match the 'id' fields from your components array.
+  // ALWAYS scale to base SI units for calculations.
+  const VCC  = params.VCC;           // Already in Volts
+  const RB   = params.RB * 1e3;     // kΩ → Ω
+  const RC   = params.RC * 1e3;     // kΩ → Ω
+  const beta = params.beta;
+  const VBE  = 0.7;                 // Or params.VBE if it's a component
+
+  // For optional components, check options:
+  // const rlEnabled = options.RL !== false;
+  // const RL = rlEnabled ? params.RL * 1e3 : Infinity;
+
+  // ─── STEP 2: CALCULATIONS ───
+  const Ib  = (VCC - VBE) / RB;
+  const Ic  = beta * Ib;
+  const Ie  = Ic + Ib;
+  const Vce = VCC - Ic * RC;
+
+  // ─── STEP 3: DERIVATION STEPS ───
+  // Use the fmt/fmtE helpers for clean number formatting.
+  const fmt  = (v: number, d = 4) => Number(v.toPrecision(d));
+  const fmtE = (v: number) => v.toExponential(3);
+
+  const derivation: DerivationStep[] = [
+    {
+      label: 'Base Current',                              // Step title
+      latex: 'I_B = \\frac{V_{CC} - V_{BE}}{R_B}',       // Symbolic formula (KaTeX)
+      substituted: `I_B = \\frac{${VCC} - ${VBE}}{${params.RB}k}`,  // Values plugged in
+      result: `I_B = ${fmt(Ib * 1e6)} \\text{ µA}`,       // Final result
+    },
+    // ... more steps ...
+  ];
+
+  // ─── STEP 4: RETURN SolverOutput ───
+  // ⚠️ ALL of these fields are REQUIRED (even if empty)
+  return {
+    dc_bias: {                          // Key-value pairs for DC results table
+      Ib: fmt(Ib * 1e6),               // Values formatted for display (µA, mA, V)
+      Ic: fmt(Ic * 1e3),
+      Ie: fmt(Ie * 1e3),
+      Vce: fmt(Vce),
+    },
+    small_signal: {},                   // REQUIRED — empty object if no small-signal analysis
+    frequency_response: [],             // REQUIRED — empty array if no frequency response
+    ic_vce_curves: [],                  // REQUIRED — empty array if no Ic-Vce curves
+    transient: [],                      // REQUIRED — empty array if no transient analysis
+    // xy_plots: [plotData],            // OPTIONAL — include only if analysis.custom_plots is true
+    derivation,                         // REQUIRED — the derivation steps array
+    operating_point: {                  // OPTIONAL — Q-point marker on graphs
+      Vce: fmt(Vce),
+      Ic: fmt(Ic * 1e3),
+    },
+  };
+};
+```
+
+---
+
+## 6. Derivation Steps — Formatting Rules
+
+Each step in the `derivation` array MUST use this exact shape:
+
+```typescript
+{
+  label: string;          // REQUIRED — title of the calculation step
+  latex: string;          // REQUIRED — symbolic KaTeX formula
+  substituted?: string;   // OPTIONAL — formula with numeric values filled in
+  result?: string;        // OPTIONAL — final numeric answer
+  description?: string;   // OPTIONAL — plain-text explanation of what this step does and why
+}
+```
+
+### LaTeX Conventions
+
+| Convention | Example |
+|---|---|
+| Use `\\frac{}{}` for fractions | `'I_B = \\frac{V_{CC} - V_{BE}}{R_B}'` |
+| Use `\\cdot` for multiplication | `'I_C = \\beta \\cdot I_B'` |
+| Use `\\text{}` for units in results | `'I_B = 24.04 \\text{ µA}'` |
+| Use `\\quad` for spacing | `'I_C = 2.4 \\text{ mA} \\quad I_E = 2.42 \\text{ mA}'` |
+| Subscripts with `_{}` | `'V_{CE}', 'I_{C(sat)}', 'R_{th}'` |
+| Use `\\|` for parallel operator | `'R_C \\| R_L'` |
+
+### ⚠️ WRONG (will cause errors):
+```typescript
+// ❌ WRONG SHAPE — these field names don't exist in DerivationStep
+{ step: 'Calculate base current', equation: 'I_B = ...' }
+
+// ❌ WRONG — 'formula' is not a valid field
+{ label: 'Base Current', formula: 'I_B = ...' }
+```
+
+### ✅ CORRECT:
+```typescript
+// ✅ CORRECT — uses label, latex, substituted, result, and optionally description
+{
+  label: 'Base Current',
+  latex: 'I_B = \\frac{V_{CC} - V_{BE}}{R_B}',
+  substituted: `I_B = \\frac{${VCC} - ${VBE}}{${params.RB}k}`,
+  result: `I_B = ${fmt(Ib * 1e6)} \\text{ µA}`,
+  description: 'Apply KVL around the base-emitter loop. The base current is set by the voltage drop across RB.',
+}
+```
+
+---
+
+## 7. Registration in index.ts
+
+After creating your circuit file, you MUST register it in `src/circuits/index.ts`. Follow this exact pattern:
+
+### Step 1: Add import
+```typescript
+// At the top of index.ts, add your import:
+import { myCircuitTemplate, myCircuitSolver } from './myCircuitFile';
+```
+
+### Step 2: Add to circuits record
+```typescript
+// Inside the `circuits` object, add an entry:
+// ⚠️ The key MUST be a plain string — NOT a computed expression
+export const circuits: Record<string, CircuitEntry> = {
+  // ... existing entries ...
+  my_circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver },
+  //  ↑ This string should match circuit_id in your template
+};
+```
+
+### ⚠️ WRONG (will cause syntax errors):
+```typescript
+// ❌ WRONG — cannot use dot notation as object key
+myCircuitTemplate.circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver }
+
+// ❌ WRONG — need square brackets for computed keys (but just use a string instead)
+[myCircuitTemplate.circuit_id]: { template: myCircuitTemplate, solver: myCircuitSolver }
+```
+
+### ✅ CORRECT:
+```typescript
+// ✅ CORRECT — plain string key matching circuit_id
+my_circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver },
+```
+
+---
+
+## 8. Complete Copy-Paste Templates
+
+### Template A: DC Bias Circuit (Simplest)
+
+Use this for circuits that only perform DC analysis with no plots.
+
+```typescript
+/**
+ * [Circuit Name]
+ * [Brief description / textbook reference]
+ */
+import { CircuitTemplate, SolverFn, DerivationStep } from '@/types/circuit';
+
+export const myCircuitTemplate: CircuitTemplate = {
+  circuit_id: 'my_circuit_id',
+  name: 'My Circuit Name',
+  category: 'dc_biasing',
+  description: 'Short description of the circuit.',
+  components: [
+    { id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 },
+    { id: 'RB', type: 'resistor', label: 'R_B', unit: 'kΩ', value: 470, min: 10, max: 2000, step: 1 },
     { id: 'RC', type: 'resistor', label: 'R_C', unit: 'kΩ', value: 2.2, min: 0.1, max: 50, step: 0.1 },
     { id: 'beta', type: 'parameter', label: 'β', unit: '', value: 100, min: 20, max: 500, step: 1 },
   ],
   analysis: { dc_bias: true, small_signal: false, frequency_response: false },
+  configExplanation: [
+    { title: 'Configuration Description', content: 'Explanation text here.' },
+  ],
 };
 
-// 2. Implement the Calculation Logic
-export const bjtFixedBiasSolver: SolverFn = (params) => {
-  // Extract and scale inputs
+const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
+const fmtE = (v: number) => v.toExponential(3);
+
+export const myCircuitSolver: SolverFn = (params, options) => {
   const VCC = params.VCC;
   const RB = params.RB * 1e3;
   const RC = params.RC * 1e3;
   const beta = params.beta;
   const VBE = 0.7;
 
-  // Calculate
   const Ib = (VCC - VBE) / RB;
   const Ic = beta * Ib;
+  const Ie = Ic + Ib;
   const Vce = VCC - Ic * RC;
 
-  // Helpers for formatting
-  const fmt = (v: number) => Number(v.toPrecision(4));
-
-  // 3. Write Derivation
   const derivation: DerivationStep[] = [
     {
       label: 'Base Current',
@@ -206,42 +425,236 @@ export const bjtFixedBiasSolver: SolverFn = (params) => {
     },
     {
       label: 'Collector Current',
-      latex: 'I_C = \\beta I_B',
-      substituted: `I_C = ${beta} \\cdot ${fmt(Ib * 1e6)}\\text{µ}`,
+      latex: 'I_C = \\beta \\cdot I_B',
+      substituted: `I_C = ${beta} \\cdot ${fmtE(Ib)}`,
       result: `I_C = ${fmt(Ic * 1e3)} \\text{ mA}`,
-    }
+    },
+    {
+      label: 'Collector-Emitter Voltage',
+      latex: 'V_{CE} = V_{CC} - I_C R_C',
+      substituted: `V_{CE} = ${VCC} - ${fmtE(Ic)} \\cdot ${fmt(RC)}`,
+      result: `V_{CE} = ${fmt(Vce)} \\text{ V}`,
+    },
   ];
 
-  // 4. Return Output and Graph Configuration
   return {
-    dc_bias: { Ib: fmt(Ib * 1e6), Ic: fmt(Ic * 1e3), Vce: fmt(Vce) },
+    dc_bias: { Ib: fmt(Ib * 1e6), Ic: fmt(Ic * 1e3), Ie: fmt(Ie * 1e3), Vce: fmt(Vce) },
     small_signal: {},
     frequency_response: [],
     ic_vce_curves: [],
     transient: [],
     derivation,
-    operating_point: { Vce: fmt(Vce), Ic: fmt(Ic * 1e3) }, // Plots a Q-point marker
+    operating_point: { Vce: fmt(Vce), Ic: fmt(Ic * 1e3) },
   };
 };
 ```
 
-## 9. Best Practices
+### Template B: Custom XY Plot Circuit (e.g., device characteristics)
 
-*   **Naming Conventions:** Use camelCase for file names (`bjtFixedBias.ts`), IDs (`bjt_fixed_bias`), and variables.
-*   **Parameter Clarity:** Ensure labels are descriptive and units are explicitly stated in the `ComponentDef`. Use sensible default values, min, max, and step sizes.
-*   **Consistent Units:** Be rigorous about units internally. Common practice in this project is to convert UI units (e.g., kΩ, mA) to base units (Ω, A) at the start of the `SolverFn`, and format them back to readable units (mA, µA) right before returning them in the `SolverOutput` and derivations.
-*   **Code Readability:** Use helper functions for number formatting (e.g., `toPrecision()`) to keep the derivation strings clean.
-*   **Reusable Logic:** If calculating complex properties like full transistor characteristic curves, consider extracting the logic into shared utility functions if multiple circuits share the same underlying device models.
+Use this for circuits that render custom graphs (diode I-V, etc.) with no DC bias table.
 
-## 10. Checklist for Adding a New Circuit
+```typescript
+/**
+ * [Device Name] Characteristics
+ */
+import { CircuitTemplate, SolverFn, DerivationStep, XYPlot } from '@/types/circuit';
 
-Follow these steps to successfully add a new circuit:
+export const myDeviceTemplate: CircuitTemplate = {
+  circuit_id: 'my_device_chars',
+  name: 'Device Characteristics',
+  category: 'basic_devices',
+  description: 'I-V characteristics of the device.',
+  components: [
+    { id: 'Is', type: 'parameter', label: 'I_s', unit: 'nA', value: 1, min: 0.01, max: 100, step: 0.1 },
+    { id: 'n', type: 'parameter', label: 'n', unit: '', value: 1.5, min: 1, max: 2, step: 0.1 },
+  ],
+  analysis: { dc_bias: false, small_signal: false, frequency_response: false, custom_plots: true },
+};
 
-1.  [ ] **Create File(s):** Create a new `.ts` file in `src/circuits/` (e.g., `myNewCircuit.ts`).
-2.  [ ] **Define Metadata:** Implement the `CircuitTemplate` with a unique ID, descriptive name, and appropriate category.
-3.  [ ] **Add Parameters:** Define all required interactive components in the `components` array.
-4.  [ ] **Implement Calculation Logic:** Write the `SolverFn` to handle the mathematical model based on the input parameters.
-5.  [ ] **Configure Graphs:** Populate the necessary graph arrays (`frequency_response`, `transient`, etc.) in the `SolverOutput` if applicable to the circuit type.
-6.  [ ] **Write Derivation:** Add step-by-step KaTeX explanations for the calculations to the `derivation` array.
-7.  [ ] **Register Circuit:** Import the template and solver into `src/circuits/index.ts` and add them to the `circuits` export object.
-8.  [ ] **Test UI Integration:** Start the development server (`npm run dev`) and verify that sliders work, graphs render correctly, and derivations update in real-time without crashing.
+const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
+
+export const myDeviceSolver: SolverFn = (params, options) => {
+  const Is = params.Is * 1e-9;
+  const n = params.n;
+
+  const derivation: DerivationStep[] = [
+    {
+      label: 'Device Equation',
+      latex: 'I = I_s \\left( e^{\\frac{V}{nV_T}} - 1 \\right)',
+    },
+  ];
+
+  // Build XY plot data
+  const plotData: XYPlot = {
+    id: 'device_iv',
+    title: 'Device I-V Characteristic',
+    xLabel: 'V (V)',
+    yLabel: 'I (mA)',
+    data: [{ name: 'I-V Curve', points: [] }],
+  };
+
+  for (let v = 0; v <= 0.8; v += 0.01) {
+    const i = Is * (Math.exp(v / (n * 0.026)) - 1);
+    plotData.data[0].points.push({ x: v, y: i * 1e3 });
+  }
+
+  return {
+    dc_bias: {},
+    small_signal: {},
+    frequency_response: [],
+    ic_vce_curves: [],
+    transient: [],
+    xy_plots: [plotData],
+    derivation,
+  };
+};
+```
+
+### Template C: Full Amplifier Circuit (DC + Small-Signal + Freq Response + Transient)
+
+Use this for amplifier circuits that need all analysis types. See `src/circuits/bjtCeAmplifier.ts` for the full working reference. Key additions beyond Template A:
+
+```typescript
+import { CircuitTemplate, SolverFn, SolverOutput, DerivationStep, FrequencyPoint, IcVcePoint, TransientPoint } from '@/types/circuit';
+
+// Template: set all analysis flags to true
+//   analysis: { dc_bias: true, small_signal: true, frequency_response: true },
+
+// Solver: populate all output arrays
+//   return {
+//     dc_bias: { ... },
+//     small_signal: { gm: ..., r_pi: ..., Av_midband: ..., Zin: ..., Zout: ... },
+//     frequency_response: frequencyPoints,    // FrequencyPoint[]
+//     ic_vce_curves: icVceCurves,             // IcVcePoint[][]
+//     transient: transientPoints,             // TransientPoint[]
+//     derivation,
+//     operating_point: { Vce: ..., Ic: ... },
+//   };
+```
+
+---
+
+## 9. Common Mistakes & How to Avoid Them
+
+### ❌ Mistake 1: Wrong import path
+```typescript
+// WRONG:
+import { CircuitTemplate, SolverOutput } from './types';
+import { CircuitTemplate } from '../types/circuit';
+
+// CORRECT:
+import { CircuitTemplate, SolverFn, DerivationStep } from '@/types/circuit';
+```
+
+### ❌ Mistake 2: Using `default` instead of `value`
+```typescript
+// WRONG:
+{ id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', default: 12, min: 1, max: 30, step: 0.1 }
+
+// CORRECT:
+{ id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 }
+```
+
+### ❌ Mistake 3: Missing `type` field on components
+```typescript
+// WRONG:
+{ id: 'VCC', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 }
+
+// CORRECT:
+{ id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 }
+```
+
+### ❌ Mistake 4: configExplanation as string array
+```typescript
+// WRONG:
+configExplanation: [
+  "**Title:** Some explanation text.",
+  "**Notes:** More text here."
+]
+
+// CORRECT:
+configExplanation: [
+  { title: 'Title', content: 'Some explanation text.' },
+  { title: 'Notes', content: 'More text here.' },
+]
+```
+
+### ❌ Mistake 5: Wrong derivation step shape
+```typescript
+// WRONG:
+{ step: 'Calculate IB', equation: 'I_B = (VCC - VBE) / RB' }
+{ step: '1. Apply KVL...', equation: '...' }
+
+// CORRECT:
+{ label: 'Base Current', latex: 'I_B = \\frac{V_{CC} - V_{BE}}{R_B}', substituted: '...', result: '...' }
+```
+
+### ❌ Mistake 6: Custom solver function signature
+```typescript
+// WRONG:
+export const mySolver = (params: Record<string, number>, options: Record<string, boolean>): SolverOutput => { ... }
+
+// CORRECT:
+export const mySolver: SolverFn = (params, options) => { ... }
+```
+
+### ❌ Mistake 7: Missing required SolverOutput fields
+```typescript
+// WRONG — missing small_signal, frequency_response, ic_vce_curves, transient
+return {
+  dc_bias: { ... },
+  derivation: [ ... ],
+};
+
+// CORRECT — all required fields present
+return {
+  dc_bias: { ... },
+  small_signal: {},
+  frequency_response: [],
+  ic_vce_curves: [],
+  transient: [],
+  derivation: [ ... ],
+};
+```
+
+### ❌ Mistake 8: Using dot notation as object key in index.ts
+```typescript
+// WRONG — syntax error
+myTemplate.circuit_id: { template: myTemplate, solver: mySolver }
+
+// CORRECT — plain string key
+my_circuit_id: { template: myTemplate, solver: mySolver },
+```
+
+### ❌ Mistake 9: File has no imports or exports (global script)
+```typescript
+// WRONG — TypeScript treats this as a global script, causing merged declaration errors
+const myTemplate = { ... };
+
+// CORRECT — file is an ES module because of the export/import keywords
+export const myTemplate: CircuitTemplate = { ... };
+```
+
+---
+
+## 10. Checklist
+
+Before submitting a new circuit, verify EVERY item:
+
+- [ ] File is in `src/circuits/` with a camelCase `.ts` filename
+- [ ] Import line is exactly: `import { CircuitTemplate, SolverFn, DerivationStep } from '@/types/circuit';`
+- [ ] Template is `export const xxxTemplate: CircuitTemplate = { ... }`
+- [ ] `circuit_id` is unique and snake_case
+- [ ] Every component has all required fields: `id`, `type`, `label`, `unit`, `value`, `min`, `max`, `step`
+- [ ] Component default values use field name `value` (NOT `default`)
+- [ ] Every component has a valid `type` field
+- [ ] `analysis` flags are set correctly for the circuit type
+- [ ] `configExplanation` (if present) is `ConfigSection[]` — array of `{ title, content }` objects
+- [ ] Solver is `export const xxxSolver: SolverFn = (params, options) => { ... }`
+- [ ] Solver returns ALL required fields: `dc_bias`, `small_signal`, `frequency_response`, `ic_vce_curves`, `transient`, `derivation`
+- [ ] Derivation steps use `{ label, latex, substituted?, result? }` shape
+- [ ] Values are scaled from UI units to SI units at the start of the solver (kΩ → Ω, µF → F, etc.)
+- [ ] Values are scaled back to display units in the return object (A → µA/mA, Ω → kΩ, etc.)
+- [ ] Circuit is imported in `src/circuits/index.ts`
+- [ ] Circuit is registered in the `circuits` record with a plain string key matching `circuit_id`
+- [ ] No duplicate imports or casing mismatches in `index.ts`

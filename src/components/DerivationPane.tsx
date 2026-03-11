@@ -44,6 +44,13 @@ export function DerivationPane({ steps, lastChanged }: DerivationPaneProps) {
             {i + 1}. {step.label}
           </div>
 
+          {/* Optional description/explanation */}
+          {step.description && (
+            <p className="text-sm text-muted-foreground mb-2 leading-relaxed">
+              {step.description}
+            </p>
+          )}
+
           {/* Symbolic formula */}
           <RenderLatex latex={step.latex} className="text-foreground mb-1" />
 

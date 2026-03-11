@@ -13,6 +13,14 @@ import { bjtVoltageDividerBiasTemplate, bjtVoltageDividerBiasSolver } from './bj
 import { diodeCharacteristicsTemplate, diodeCharacteristicsSolver } from './diodeCharacteristics';
 import { bjtInputCharacteristicsTemplate, bjtInputCharacteristicsSolver } from './bjtInputCharacteristics';
 import { bjtOutputCharacteristicsTemplate, bjtOutputCharacteristicsSolver } from './bjtOutputCharacteristics';
+import { bjtFixedBiasDcTemplate, bjtFixedBiasDcSolver } from './bjtFixedBiasDC';
+import { bjtEmitterBiasDcTemplate, bjtEmitterBiasDcSolver } from './bjtEmitterBiasDC';
+import { bjtVoltageDividerDcTemplate, bjtVoltageDividerDcSolver } from './bjtVoltageDividerDc';
+import { bjtEmitterFollowerDcTemplate, bjtEmitterFollowerDcSolver } from './bjtEmitterFollowerDc';
+import { bjtDarlingtonDcTemplate, bjtDarlingtonDcSolver } from './bjtDarlingtonDc';
+import { bjtCommonBaseDcTemplate, bjtCommonBaseDcSolver } from './bjtCommonBaseDc';
+import { bjtCollectorFeedbackDcTemplate, bjtCollectorFeedbackDcSolver } from './bjtCollectorFeedbackDc';
+import { bjtCascodeDcTemplate, bjtCascodeDcSolver } from './bjtCascodeDc';
 
 export interface CircuitEntry {
   template: CircuitTemplate;
@@ -30,6 +38,14 @@ export const circuits: Record<string, CircuitEntry> = {
   diode_characteristics: { template: diodeCharacteristicsTemplate, solver: diodeCharacteristicsSolver },
   bjt_input_characteristics: { template: bjtInputCharacteristicsTemplate, solver: bjtInputCharacteristicsSolver },
   bjt_output_characteristics: { template: bjtOutputCharacteristicsTemplate, solver: bjtOutputCharacteristicsSolver },
+  bjt_fixed_bias_dc: { template: bjtFixedBiasDcTemplate, solver: bjtFixedBiasDcSolver },
+  bjt_emitter_bias_dc: { template: bjtEmitterBiasDcTemplate, solver: bjtEmitterBiasDcSolver },
+  bjt_voltage_divider_dc: { template: bjtVoltageDividerDcTemplate, solver: bjtVoltageDividerDcSolver },
+  bjt_emitter_follower_dc: { template: bjtEmitterFollowerDcTemplate, solver: bjtEmitterFollowerDcSolver },
+  bjt_darlington_dc: { template: bjtDarlingtonDcTemplate, solver: bjtDarlingtonDcSolver },
+  bjt_common_base_dc: { template: bjtCommonBaseDcTemplate, solver: bjtCommonBaseDcSolver },
+  bjt_collector_feedback_dc: { template: bjtCollectorFeedbackDcTemplate, solver: bjtCollectorFeedbackDcSolver },
+  bjt_cascode_dc: { template: bjtCascodeDcTemplate, solver: bjtCascodeDcSolver },
 };
 
 export const circuitList = Object.values(circuits).map(c => ({
