@@ -34,13 +34,13 @@ export function ConfigExplanation({ sections, circuitName }: ConfigExplanationPr
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent className="px-3 pb-3">
-        <div className="space-y-4">
+        <div className="space-y-3">
           {sections.map((section, i) => (
-            <div key={i} className="group border-l-2 border-primary/20 pl-3">
-              <div className="text-[12px] font-mono font-bold text-primary uppercase tracking-widest mb-1.5">
+            <div key={i} className="group">
+              <div className="text-[10px] font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
                 {section.title}
               </div>
-              <p className="text-[13px] font-prose text-foreground/90 leading-relaxed">
+              <p className="text-[11px] font-prose text-muted-foreground leading-relaxed">
                 {section.content}
               </p>
             </div>

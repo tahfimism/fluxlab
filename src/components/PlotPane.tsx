@@ -4,7 +4,6 @@
  */
 import { lazy, Suspense, useMemo } from 'react';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
-import { Skeleton } from '@/components/ui/skeleton';
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -46,13 +45,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   const plotConfig: Partial<Plotly.Config> = { displayModeBar: false, responsive: true };
 
   return (
-    <Suspense fallback={
-      <div className="flex flex-col gap-2 h-full p-2">
-        <Skeleton className="h-[200px] w-full rounded-sm" />
-        <Skeleton className="h-[200px] w-full rounded-sm" />
-        <Skeleton className="h-[220px] w-full rounded-sm" />
-      </div>
-    }>
+    <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
       <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
         {/* Bode Magnitude */}
         {frequencyResponse.length > 0 && (

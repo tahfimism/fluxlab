@@ -142,3 +142,26 @@ While the foundation is strong, the project requires architectural and UI/UX imp
   * *How it improves the product:* Guides students through the learning process, asking them to predict the outcome before showing the graph.
   * *Rough implementation idea:* Add a "Tutorial Mode" wrapper around `CircuitLab.tsx` that masks certain UI panes. It walks the user through steps: "First, set R1 to 10k... Now, what do you expect the DC bias to be?" with simple input validation before revealing the `DerivationPane`.
 
+---
+
+## 8. Next-Generation Features & Advanced UI Details
+
+* **Feature Name:** Standard E-Series Value Snapping (UI Detail)
+  * *What problem it solves:* Currently, sliders allow any arbitrary floating-point value (e.g., 4.312kΩ), which doesn't exist in reality.
+  * *How it improves the product:* Teaches users to design with commercially available components (E12, E24, E96 series).
+  * *Rough implementation idea:* Add a "Snap to E24" toggle in the Control Panel. When engaged, the slider mathematically snaps to the nearest standard resistor/capacitor logarithmic value using a lookup table or formula.
+
+* **Feature Name:** Real-Time Audio Simulation (Browser AudioContext)
+  * *What problem it solves:* Users can "see" a frequency response or transient, but they cannot "hear" what a low-pass filter or distortion amplifier does to an actual signal.
+  * *How it improves the product:* Highly engaging for audio electronics enthusiasts (e.g., guitar pedal builders).
+  * *Rough implementation idea:* Use the Web Audio API. Pipe a `.wav` file or a digital oscillator through a custom `AudioWorkletNode` that runs the mathematical transfer function (or Wasm SPICE output) of the currently selected circuit in real-time, outputting to the user's speakers.
+
+* **Feature Name:** Multi-User Collaboration ("Google Docs for Circuits")
+  * *What problem it solves:* Group lab projects or teacher-student tutoring currently requires screen sharing.
+  * *How it improves the product:* Allows multiple users to move sliders and view the same transient charts simultaneously.
+  * *Rough implementation idea:* Integrate a WebSocket server (using Socket.io or Supabase Realtime). Broadcast parameter changes (`{ circuitId: 'rc_filter', R1: 10k }`) to all connected clients in a "room." Show remote cursors or colored avatars for active participants.
+
+* **Feature Name:** Node Highlighting & Cross-Probing (UI Detail)
+  * *What problem it solves:* Disconnect between the math/charts and the physical location in the schematic.
+  * *How it improves the product:* Enhances cognitive mapping. If a user hovers over "V_ce" in the derivation pane, it should highlight on the schematic.
+  * *Rough implementation idea:* Assign specific IDs or React refs to elements in the schematic SVG and traces in Plotly. Use a central `HoverContext` to pass a highlighted node ID (`hoveredNode: 'collector'`), triggering a glow effect across the Schematic pane, the Derivation pane, and the specific data series in the Plot Pane simultaneously.

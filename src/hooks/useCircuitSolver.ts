@@ -2,7 +2,7 @@
  * useCircuitSolver — connects component controls to solver engine.
  * Recomputes on every parameter/option change with <500ms target.
  */
-import { useState, useMemo, useCallback, useDeferredValue } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { circuits } from '@/circuits';
 import { SolverOutput, SweepResult } from '@/types/circuit';
 
@@ -49,13 +49,10 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     setLastChanged(id);
   }, []);
 
-  const deferredParams = useDeferredValue(params);
-  const deferredOptions = useDeferredValue(options);
-
   // Memoized solver output — recomputes when params/options change
   const output: SolverOutput = useMemo(() => {
-    return entry.solver(deferredParams, deferredOptions);
-  }, [entry, deferredParams, deferredOptions]);
+    return entry.solver(params, options);
+  }, [entry, params, options]);
 
   // Sweep function
   const runSweep = useCallback((sweepParam: string, min: number, max: number, steps: number): SweepResult => {
