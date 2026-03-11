@@ -22,6 +22,12 @@ export const bjtCeTemplate: CircuitTemplate = {
     { id: 'C2', type: 'capacitor', label: 'C₂ (output)', unit: 'µF', value: 10, min: 0.1, max: 100, step: 0.1, optional: true, enabled: true },
   ],
   analysis: { dc_bias: true, small_signal: true, frequency_response: true },
+  configExplanation: [
+    { title: 'Circuit Overview', content: 'The voltage-divider biased CE amplifier uses R₁ and R₂ to set a stable DC operating point independent of β. The emitter resistor R_E provides negative feedback for thermal stability.' },
+    { title: 'Bypass Capacitor (C_E)', content: 'When enabled, C_E shorts R_E at signal frequencies, dramatically increasing midband gain from A_v ≈ -R_C/R_E to A_v ≈ -g_m·R_C. The tradeoff is reduced stability and bandwidth.' },
+    { title: 'Coupling Capacitors', content: 'C₁ and C₂ block DC while passing AC signals. They create high-pass poles that define the lower cutoff frequency. Larger values push the pole to lower frequencies.' },
+    { title: 'Load Resistor (R_L)', content: 'R_L in parallel with R_C reduces the effective collector resistance, lowering voltage gain. Toggle to see the unloaded vs loaded gain difference.' },
+  ],
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));

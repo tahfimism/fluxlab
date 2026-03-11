@@ -106,6 +106,11 @@ export interface SweepResult {
   results: { value: number; gain_db?: number; bandwidth?: number; fc?: number }[];
 }
 
+export interface ConfigSection {
+  title: string;
+  content: string; // LaTeX or plain text
+}
+
 export interface CircuitTemplate {
   circuit_id: string;
   name: string;
@@ -113,6 +118,7 @@ export interface CircuitTemplate {
   description: string;
   components: ComponentDef[];
   analysis: AnalysisFlags;
+  configExplanation?: ConfigSection[];
 }
 
 /** Solver function type — each circuit provides one */
