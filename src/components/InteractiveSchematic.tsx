@@ -11,7 +11,7 @@ export function InteractiveSchematic({ circuitId, params }: InteractiveSchematic
   // We don't have full schematic node definitions yet, so we'll render a placeholder
   // that at least shows the components dynamically instead of a static string.
 
-  const nodes = Object.entries(params).map(([id, value], index) => ({
+  const nodes = Object.entries(params ?? {}).map(([id, value], index) => ({
     id,
     position: { x: 50 + (index % 4) * 150, y: 50 + Math.floor(index / 4) * 100 },
     data: { label: `${id} = ${value}` },

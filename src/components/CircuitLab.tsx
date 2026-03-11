@@ -306,7 +306,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             )}
 
             <div className="flex-1 min-w-0 overflow-hidden">
-              <CenterPane output={output} lastChanged={lastChanged} template={template} />
+              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} />
             </div>
 
             {rightPanelExpanded && (
