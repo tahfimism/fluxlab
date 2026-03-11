@@ -2,8 +2,7 @@
  * PlotPane — Plotly.js charts for Bode, Ic-Vce, and transient plots.
  * Uses dynamic import to keep bundle light.
  */
-import React, { lazy, Suspense, useMemo } from 'react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
