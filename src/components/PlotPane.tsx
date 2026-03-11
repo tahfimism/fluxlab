@@ -2,7 +2,7 @@
  * PlotPane — Plotly.js charts for Bode, Ic-Vce, and transient plots.
  * Uses dynamic import to keep bundle light.
  */
-import React, { lazy, Suspense, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState, useDeferredValue } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
@@ -38,14 +38,19 @@ interface PlotPaneProps {
 }
 
 export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, operatingPoint, showIcVce, showCustomPlots }: PlotPaneProps) {
+  const deferredFreqResponse = useDeferredValue(frequencyResponse);
+  const deferredIcVceCurves = useDeferredValue(icVceCurves);
+  const deferredTransient = useDeferredValue(transient);
+  const deferredXyPlots = useDeferredValue(xyPlots);
+
   const [expandedPlot, setExpandedPlot] = useState<{ title: string, data: any[], layout: any } | null>(null);
 
   const bodeData = useMemo(() => {
-    const freqs = frequencyResponse.map(p => p.frequency);
-    const mag = frequencyResponse.map(p => p.magnitude_db);
-    const phase = frequencyResponse.map(p => p.phase_deg);
+    const freqs = deferredFreqResponse.map(p => p.frequency);
+    const mag = deferredFreqResponse.map(p => p.magnitude_db);
+    const phase = deferredFreqResponse.map(p => p.phase_deg);
     return { freqs, mag, phase };
-  }, [frequencyResponse]);
+  }, [deferredFreqResponse]);
 
   const plotConfig: Partial<Plotly.Config> = { displayModeBar: false, responsive: true };
 
@@ -84,7 +89,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   };
 
   const icVceData = [
-    ...icVceCurves.map((curve, i) => ({
+    ...deferredIcVceCurves.map((curve, i) => ({
       x: curve.map(p => p.Vce),
       y: curve.map(p => p.Ic),
       type: 'scatter' as const,
@@ -112,8 +117,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   };
 
   const transientData = [
-    { x: transient.map(p => p.time), y: transient.map(p => p.v_in), type: 'scatter' as const, mode: 'lines' as const, line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
-    { x: transient.map(p => p.time), y: transient.map(p => p.v_out), type: 'scatter' as const, mode: 'lines' as const, line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
+    { x: deferredTransient.map(p => p.time), y: deferredTransient.map(p => p.v_in), type: 'scatter' as const, mode: 'lines' as const, line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
+    { x: deferredTransient.map(p => p.time), y: deferredTransient.map(p => p.v_out), type: 'scatter' as const, mode: 'lines' as const, line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
   ];
   const transientLayout = {
     ...commonLayout,
@@ -129,7 +134,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
     <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
       <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
         {/* Bode Magnitude */}
-        {frequencyResponse.length > 0 && (
+        {deferredFreqResponse.length > 0 && (
           <div className="border border-border rounded-sm relative group">
             <button
               onClick={() => setExpandedPlot({ title: 'Bode — Magnitude', data: bodeMagData, layout: bodeMagLayout })}
@@ -148,7 +153,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         )}
 
         {/* Bode Phase */}
-        {frequencyResponse.length > 0 && (
+        {deferredFreqResponse.length > 0 && (
           <div className="border border-border rounded-sm relative group">
             <button
               onClick={() => setExpandedPlot({ title: 'Bode — Phase', data: bodePhaseData, layout: bodePhaseLayout })}
@@ -167,7 +172,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         )}
 
         {/* Ic-Vce Curves */}
-        {showIcVce && icVceCurves.length > 0 && (
+        {showIcVce && deferredIcVceCurves.length > 0 && (
           <div className="border border-border rounded-sm relative group">
             <button
               onClick={() => setExpandedPlot({ title: 'Ic vs Vce', data: icVceData, layout: icVceLayout })}
@@ -186,7 +191,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         )}
 
         {/* Custom XY Plots */}
-        {showCustomPlots && xyPlots && xyPlots.map((plot) => {
+        {showCustomPlots && deferredXyPlots && deferredXyPlots.map((plot) => {
           const customData = plot.data.map((series, i) => ({
             x: series.points.map(p => p.x),
             y: series.points.map(p => p.y),
@@ -224,7 +229,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         })}
 
         {/* Transient */}
-        {transient.length > 0 && (
+        {deferredTransient.length > 0 && (
           <div className="border border-border rounded-sm relative group">
             <button
               onClick={() => setExpandedPlot({ title: 'Transient Response', data: transientData, layout: transientLayout })}

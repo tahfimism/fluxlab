@@ -103,13 +103,20 @@ export interface SolverOutput {
 
 export interface SweepResult {
   parameter: string;
+  metric: string;
   values: number[];
-  results: { value: number; gain_db?: number; bandwidth?: number; fc?: number }[];
+  results: { value: number; metric_value?: number }[];
 }
 
 export interface ConfigSection {
   title: string;
   content: string; // LaTeX or plain text
+}
+
+export interface InsightRule {
+  paramId: string;
+  direction: 'increase' | 'decrease';
+  messages: string[];
 }
 
 export interface CircuitTemplate {
@@ -120,6 +127,7 @@ export interface CircuitTemplate {
   components: ComponentDef[];
   analysis: AnalysisFlags;
   configExplanation?: ConfigSection[];
+  insights?: InsightRule[];
 }
 
 /** Solver function type — each circuit provides one */
