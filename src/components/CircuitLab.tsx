@@ -9,14 +9,12 @@ import { DerivationPane } from '@/components/DerivationPane';
 import { PlotPane } from '@/components/PlotPane';
 import { ConfigExplanation } from '@/components/ConfigExplanation';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, LayoutGrid, Columns3 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { ImperativePanelHandle } from 'react-resizable-panels';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronUp, ChevronDown } from 'lucide-react';
 
