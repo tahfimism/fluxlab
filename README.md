@@ -117,3 +117,51 @@ While the foundation is strong, the project requires architectural and UI/UX imp
 * **Interactive parameter controls:** Instead of just sliders, allow clicking on a parameter in the "Derivation" math equations to highlight the corresponding slider in the control panel.
 * **Improved graphs:** Add interactive cursors/tooltips on Plotly graphs to read exact values at intersections (e.g., Q-point coordinates).
 * **Theme Customizer:** A small toggle to switch between the dark "Aerospace" theme and a "Light / Print-friendly" theme for exporting derivations to PDF.
+
+---
+
+## 7. Extended Feature & Capability Roadmap
+
+* **Feature Name:** SPICE WebAssembly Engine Integration
+  * *What problem it solves:* The current engine uses hardcoded, idealized equations which limits accuracy and prevents users from building custom, non-predefined circuits.
+  * *How it improves the product:* Transitions the app from an "educational demonstrator" to a true "circuit simulator." Users could trust the outputs for real-world PCB design.
+  * *Rough implementation idea:* Compile Ngspice to WebAssembly. The frontend would generate a SPICE netlist from the UI, send it to the Wasm worker, and parse the resulting raw data back into Plotly.js charts.
+
+* **Feature Name:** Monte Carlo & Tolerance Analysis
+  * *What problem it solves:* Currently, components are treated as perfect values. Real-world resistors have tolerances (e.g., 5%, 1%).
+  * *How it improves the product:* Allows engineers to see worst-case scenarios, ensuring a circuit design is robust before manufacturing.
+  * *Rough implementation idea:* Add a toggle for "Tolerance Analysis." When enabled, the solver runs 100-500 iterations of the circuit equations using Gaussian distributions for each parameter, plotting the output as a shaded probability region on the graphs instead of a single line.
+
+* **Feature Name:** Interactive Oscilloscope & Signal Generator Tools
+  * *What problem it solves:* Transient analysis is currently just a static graph. It doesn't feel like a real lab environment.
+  * *How it improves the product:* Creates an engaging, gamified, and highly intuitive learning environment for students transitioning to physical hardware.
+  * *Rough implementation idea:* Build UI components that mimic physical hardware dials. Allow users to connect virtual "probes" to different nodes on the schematic viewer (Feature #2) and map them to different channels on an animated, auto-refreshing React chart.
+
+* **Feature Name:** Educational Step-by-Step "Lab Mode"
+  * *What problem it solves:* Beginners might be overwhelmed by seeing the final mathematical derivation and all charts at once.
+  * *How it improves the product:* Guides students through the learning process, asking them to predict the outcome before showing the graph.
+  * *Rough implementation idea:* Add a "Tutorial Mode" wrapper around `CircuitLab.tsx` that masks certain UI panes. It walks the user through steps: "First, set R1 to 10k... Now, what do you expect the DC bias to be?" with simple input validation before revealing the `DerivationPane`.
+
+---
+
+## 8. Next-Generation Features & Advanced UI Details
+
+* **Feature Name:** Standard E-Series Value Snapping (UI Detail)
+  * *What problem it solves:* Currently, sliders allow any arbitrary floating-point value (e.g., 4.312kΩ), which doesn't exist in reality.
+  * *How it improves the product:* Teaches users to design with commercially available components (E12, E24, E96 series).
+  * *Rough implementation idea:* Add a "Snap to E24" toggle in the Control Panel. When engaged, the slider mathematically snaps to the nearest standard resistor/capacitor logarithmic value using a lookup table or formula.
+
+* **Feature Name:** Real-Time Audio Simulation (Browser AudioContext)
+  * *What problem it solves:* Users can "see" a frequency response or transient, but they cannot "hear" what a low-pass filter or distortion amplifier does to an actual signal.
+  * *How it improves the product:* Highly engaging for audio electronics enthusiasts (e.g., guitar pedal builders).
+  * *Rough implementation idea:* Use the Web Audio API. Pipe a `.wav` file or a digital oscillator through a custom `AudioWorkletNode` that runs the mathematical transfer function (or Wasm SPICE output) of the currently selected circuit in real-time, outputting to the user's speakers.
+
+* **Feature Name:** Multi-User Collaboration ("Google Docs for Circuits")
+  * *What problem it solves:* Group lab projects or teacher-student tutoring currently requires screen sharing.
+  * *How it improves the product:* Allows multiple users to move sliders and view the same transient charts simultaneously.
+  * *Rough implementation idea:* Integrate a WebSocket server (using Socket.io or Supabase Realtime). Broadcast parameter changes (`{ circuitId: 'rc_filter', R1: 10k }`) to all connected clients in a "room." Show remote cursors or colored avatars for active participants.
+
+* **Feature Name:** Node Highlighting & Cross-Probing (UI Detail)
+  * *What problem it solves:* Disconnect between the math/charts and the physical location in the schematic.
+  * *How it improves the product:* Enhances cognitive mapping. If a user hovers over "V_ce" in the derivation pane, it should highlight on the schematic.
+  * *Rough implementation idea:* Assign specific IDs or React refs to elements in the schematic SVG and traces in Plotly. Use a central `HoverContext` to pass a highlighted node ID (`hoveredNode: 'collector'`), triggering a glow effect across the Schematic pane, the Derivation pane, and the specific data series in the Plot Pane simultaneously.
