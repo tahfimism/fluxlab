@@ -2,7 +2,7 @@
  * DerivationPane — renders step-by-step KaTeX derivations.
  * Highlights substituted values in Kapton Yellow (#FFD700).
  */
-import { useEffect, useRef } from 'react';
+import * as React from 'react';
 import katex from 'katex';
 import { DerivationStep } from '@/types/circuit';
 
@@ -12,9 +12,9 @@ interface DerivationPaneProps {
 }
 
 function RenderLatex({ latex, className = '' }: { latex: string; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = React.useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (ref.current) {
       try {
         katex.render(latex, ref.current, {

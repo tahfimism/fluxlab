@@ -3,50 +3,37 @@
  * Recomputes on every parameter/option change with <500ms target.
  */
 
-import { useState, useRef, useMemo, useCallback } from 'react';
+import * as React from 'react';
 
 import { circuits } from '@/circuits';
 import { SolverOutput, SweepResult } from '@/types/circuit';
 
 export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
-  // Read initial state from URL if present
-  const queryParams = new URLSearchParams(window.location.search);
-  const encodedState = queryParams.get('state');
 
-  let initialParsedState: { circuitId?: string, params?: Record<string, number>, options?: Record<string, boolean> } | null = null;
-  if (encodedState) {
-    try {
-      initialParsedState = JSON.parse(atob(encodedState));
-    } catch (e) {
-      console.error("Failed to parse state from URL");
-    }
-  }
+  const [circuitId, setCircuitId] = React.useState(initialCircuitId);
 
-  const [circuitId, setCircuitId] = useState(initialParsedState?.circuitId || initialCircuitId);
   const entry = circuits[circuitId] || circuits['bjt_voltage_divider_ce'];
   const template = entry.template;
   const workerRef = useRef<Worker | null>(null);
   const msgIdCounter = useRef(0);
   const [isCalculating, setIsCalculating] = useState(false);
 
-  // Initialize params from template defaults or URL
-  const [params, setParams] = useState<Record<string, number>>(() => {
-    if (initialParsedState?.params) return initialParsedState.params;
+  // Initialize params from template defaults
+  const [params, setParams] = React.useState<Record<string, number>>(() => {
     const p: Record<string, number> = {};
     template.components.forEach(c => { p[c.id] = c.value; });
     return p;
   });
 
-  const [options, setOptions] = useState<Record<string, boolean>>(() => {
-    if (initialParsedState?.options) return initialParsedState.options;
+  const [options, setOptions] = React.useState<Record<string, boolean>>(() => {
     const o: Record<string, boolean> = {};
     template.components.filter(c => c.optional).forEach(c => { o[c.id] = c.enabled !== false; });
     return o;
   });
 
-  const [lastChanged, setLastChanged] = useState<string | null>(null);
+  const [lastChanged, setLastChanged] = React.useState<string | null>(null);
 
-  const switchCircuit = useCallback((id: string) => {
+  const switchCircuit = React.useCallback((id: string) => {
     const e = circuits[id];
     if (!e) return;
     setCircuitId(id);
@@ -59,25 +46,25 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     setLastChanged(null);
   }, []);
 
-  const updateParam = useCallback((id: string, value: number) => {
+  const updateParam = React.useCallback((id: string, value: number) => {
     setParams(prev => ({ ...prev, [id]: value }));
     setLastChanged(id);
   }, []);
 
-  const toggleOption = useCallback((id: string) => {
+  const toggleOption = React.useCallback((id: string) => {
     setOptions(prev => ({ ...prev, [id]: !prev[id] }));
     setLastChanged(id);
   }, []);
 
 
   // Memoized solver output — recomputes when params/options change
-  const output: SolverOutput = useMemo(() => {
+  const output: SolverOutput = React.useMemo(() => {
     return entry.solver(params, options);
   }, [entry, params, options]);
 
 
   // Sweep function
-  const runSweep = useCallback((sweepParam: string, min: number, max: number, steps: number): SweepResult => {
+  const runSweep = React.useCallback((sweepParam: string, min: number, max: number, steps: number): SweepResult => {
     const results: SweepResult['results'] = [];
     const values: number[] = [];
     for (let i = 0; i <= steps; i++) {
