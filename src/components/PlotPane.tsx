@@ -3,6 +3,8 @@
  * Uses dynamic import to keep bundle light.
  */
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
 
 
