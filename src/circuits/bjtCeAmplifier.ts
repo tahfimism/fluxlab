@@ -28,6 +28,62 @@ export const bjtCeTemplate: CircuitTemplate = {
     { title: 'Coupling Capacitors', content: 'C₁ and C₂ block DC while passing AC signals. They create high-pass poles that define the lower cutoff frequency. Larger values push the pole to lower frequencies.' },
     { title: 'Load Resistor (R_L)', content: 'R_L in parallel with R_C reduces the effective collector resistance, lowering voltage gain. Toggle to see the unloaded vs loaded gain difference.' },
   ],
+  insights: [
+    {
+      paramId: 'RC',
+      direction: 'increase',
+      messages: [
+        'Voltage gain magnitude increases (|Av| ∝ Rc)',
+        'Output impedance increases (Zout ≈ Rc)',
+        'DC Collector Voltage (Vc) decreases, bringing the BJT closer to saturation',
+      ]
+    },
+    {
+      paramId: 'RC',
+      direction: 'decrease',
+      messages: [
+        'Voltage gain magnitude decreases (|Av| ∝ Rc)',
+        'Output impedance decreases (Zout ≈ Rc)',
+        'DC Collector Voltage (Vc) increases, giving more headroom before saturation',
+      ]
+    },
+    {
+      paramId: 'RE',
+      direction: 'increase',
+      messages: [
+        'DC Bias stability improves due to stronger negative feedback',
+        'If unbypassed, voltage gain magnitude decreases significantly (|Av| ≈ Rc/Re)',
+        'Input impedance (Zin) increases (Zin ∝ β·Re)',
+      ]
+    },
+    {
+      paramId: 'RE',
+      direction: 'decrease',
+      messages: [
+        'DC Bias stability worsens (more sensitive to β variations)',
+        'If unbypassed, voltage gain magnitude increases',
+        'Input impedance (Zin) decreases',
+      ]
+    },
+    {
+      paramId: 'R1',
+      direction: 'increase',
+      messages: [
+        'Base voltage (Vb) decreases',
+        'Collector current (Ic) decreases',
+        'BJT moves closer to cutoff region',
+      ]
+    },
+    {
+      paramId: 'RL',
+      direction: 'decrease',
+      messages: [
+        'Effective AC load resistance decreases (Rc || RL)',
+        'Voltage gain magnitude decreases',
+        'More signal current is delivered to the load rather than the collector resistor',
+      ]
+    },
+  ],
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
