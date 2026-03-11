@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, LayoutGrid, Columns3 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
@@ -213,7 +214,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   );
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-background text-foreground overflow-hidden">
       {/* Top Bar */}
       <div className="h-10 flex items-center justify-between px-2 md:px-3 border-b border-border shrink-0 bg-card/30">
         <div className="flex items-center gap-1.5 md:gap-3">
@@ -268,21 +269,27 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
       {/* Content */}
       <div className="flex flex-1 overflow-hidden">
         {useTabLayout ? tabContent : (
-          <>
+          <ResizablePanelGroup direction="horizontal">
             {leftPanelExpanded && (
-              <div className="w-[280px] shrink-0 border-r border-border">
-                <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
-              </div>
+              <>
+                <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
+                  <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+              </>
             )}
-            <div className="flex-1 min-w-0 overflow-hidden">
+            <ResizablePanel defaultSize={50} minSize={30}>
               <CenterPane output={output} lastChanged={lastChanged} template={template} />
-            </div>
+            </ResizablePanel>
             {rightPanelExpanded && (
-              <div className="w-[35%] min-w-[280px] shrink-0 border-l border-border">
-                <RightPane output={output} template={template} />
-              </div>
+              <>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
+                  <RightPane output={output} template={template} />
+                </ResizablePanel>
+              </>
             )}
-          </>
+          </ResizablePanelGroup>
         )}
       </div>
     </div>

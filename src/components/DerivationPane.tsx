@@ -2,9 +2,9 @@
  * DerivationPane — renders step-by-step KaTeX derivations.
  * Highlights substituted values in Kapton Yellow (#FFD700).
  */
-import { useEffect, useRef } from 'react';
-import katex from 'katex';
 import { DerivationStep } from '@/types/circuit';
+import { BlockMath } from 'react-katex';
+import 'katex/dist/katex.min.css';
 
 interface DerivationPaneProps {
   steps: DerivationStep[];
@@ -12,23 +12,11 @@ interface DerivationPaneProps {
 }
 
 function RenderLatex({ latex, className = '' }: { latex: string; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (ref.current) {
-      try {
-        katex.render(latex, ref.current, {
-          throwOnError: false,
-          displayMode: true,
-          trust: true,
-        });
-      } catch {
-        if (ref.current) ref.current.textContent = latex;
-      }
-    }
-  }, [latex]);
-
-  return <div ref={ref} className={className} />;
+  return (
+    <div className={className}>
+      <BlockMath math={latex} renderError={() => <span>{latex}</span>} />
+    </div>
+  );
 }
 
 export function DerivationPane({ steps, lastChanged }: DerivationPaneProps) {
