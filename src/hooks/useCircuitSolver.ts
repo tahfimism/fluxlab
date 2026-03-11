@@ -3,7 +3,7 @@
  * Recomputes on every parameter/option change with <500ms target.
  */
 
-import * as React from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 
 import { circuits } from '@/circuits';
 import { SolverOutput, SweepResult } from '@/types/circuit';
