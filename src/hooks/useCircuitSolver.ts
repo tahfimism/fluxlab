@@ -8,7 +8,7 @@ import { SolverOutput, SweepResult } from '@/types/circuit';
 
 export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
   const [circuitId, setCircuitId] = useState(initialCircuitId);
-  const entry = circuits[circuitId];
+  const entry = circuits[circuitId] || circuits['bjt_voltage_divider_ce'];
   const template = entry.template;
 
   // Initialize params from template defaults

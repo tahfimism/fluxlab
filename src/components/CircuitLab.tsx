@@ -15,14 +15,121 @@ import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Menu } 
 import { useState, useRef } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ImperativePanelHandle } from 'react-resizable-panels';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
-export function CircuitLab() {
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ChevronUp, ChevronDown } from 'lucide-react';
+
+function LeftPane({ template, params, options, lastChanged, updateParam, toggleOption, output, infoExpanded, setInfoExpanded }: any) {
+  return (
+    <div className="h-full flex flex-col overflow-hidden bg-background relative">
+      <div className="p-3 border-b border-border shrink-0 bg-background z-10 flex justify-between items-center">
+        <div>
+          <h2 className="text-xs font-mono font-bold text-primary uppercase tracking-widest mb-1">
+            {template.name}
+          </h2>
+          <p className="text-[10px] font-prose text-muted-foreground">{template.description}</p>
+        </div>
+      </div>
+
+      <div className="px-3 py-2 bg-muted/30 border-b border-border shrink-0">
+        <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
+          Parameters
+        </span>
+      </div>
+
+      <ScrollArea className="flex-1">
+        <div className="p-3">
+          <ControlPanel
+            components={template.components}
+            params={params}
+            options={options}
+            lastChanged={lastChanged}
+            onParamChange={updateParam}
+            onToggle={toggleOption}
+          />
+        </div>
+      </ScrollArea>
+
+      <Collapsible
+        open={infoExpanded}
+        onOpenChange={setInfoExpanded}
+        className="border-t border-border bg-background shadow-[0_-4px_10px_-4px_rgba(0,0,0,0.5)] relative z-20 shrink-0"
+      >
+        <CollapsibleTrigger asChild>
+          <Button
+            variant="ghost"
+            className="w-full flex justify-between items-center rounded-none px-3 py-2 h-auto hover:bg-muted/50 focus-visible:ring-inset"
+          >
+            <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
+              Results Info
+            </span>
+            {infoExpanded ? <ChevronDown className="w-3 h-3 text-muted-foreground" /> : <ChevronUp className="w-3 h-3 text-muted-foreground" />}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="p-3 pt-0 max-h-[40vh] overflow-y-auto">
+          <ResultsSummary
+            dcBias={output.dc_bias}
+            smallSignal={output.small_signal}
+            showDC={template.analysis.dc_bias}
+            showAC={template.analysis.small_signal}
+          />
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  );
+}
+
+function CenterPane({ output, lastChanged }: any) {
+  return (
+    <div className="h-full flex flex-col overflow-hidden bg-background">
+      <div className="h-1/3 min-h-[200px] border-b border-border p-4 flex flex-col shrink-0">
+        <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2">
+          Circuit Diagram
+        </span>
+        <div className="flex-1 border border-dashed border-border/50 rounded flex items-center justify-center bg-muted/10">
+          <p className="text-xs text-muted-foreground font-mono">Schematic Visualization Placeholder</p>
+        </div>
+      </div>
+      <ScrollArea className="flex-1">
+        <DerivationPane steps={output.derivation} lastChanged={lastChanged} />
+      </ScrollArea>
+    </div>
+  );
+}
+
+function RightPane({ output, template }: any) {
+  return (
+    <div className="h-full flex flex-col overflow-hidden bg-background">
+      <div className="px-3 py-2 bg-muted/30 border-b border-border shrink-0">
+        <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
+          Graphs
+        </span>
+      </div>
+      <div className="flex-1 overflow-hidden">
+      <PlotPane
+        frequencyResponse={output.frequency_response}
+        icVceCurves={output.ic_vce_curves}
+        transient={output.transient}
+        xyPlots={output.xy_plots}
+        operatingPoint={output.operating_point}
+        showIcVce={template.analysis.dc_bias}
+        showCustomPlots={template.analysis.custom_plots}
+      />
+      </div>
+    </div>
+  );
+}
+
+export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) {
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
   const leftPanelRef = useRef<ImperativePanelHandle>(null);
   const rightPanelRef = useRef<ImperativePanelHandle>(null);
 
   const [leftPanelExpanded, setLeftPanelExpanded] = useState(true);
   const [rightPanelExpanded, setRightPanelExpanded] = useState(true);
+  const [infoExpanded, setInfoExpanded] = useState(false);
 
   const toggleLeftPanel = () => {
     const panel = leftPanelRef.current;
@@ -49,62 +156,12 @@ export function CircuitLab() {
   const {
     circuitId, template, params, options, output, lastChanged,
     switchCircuit, updateParam, toggleOption,
-  } = useCircuitSolver();
+  } = useCircuitSolver(defaultCircuitId);
 
-  const LeftPane = () => (
-    <div className="h-full flex flex-col overflow-hidden bg-background">
-      <div className="p-3 border-b border-border">
-        <h2 className="text-xs font-mono font-bold text-primary uppercase tracking-widest mb-1">
-          {template.name}
-        </h2>
-        <p className="text-[10px] font-prose text-muted-foreground">{template.description}</p>
-      </div>
-
-      <ScrollArea className="flex-1">
-        <div className="p-3">
-          <ControlPanel
-            components={template.components}
-            params={params}
-            options={options}
-            lastChanged={lastChanged}
-            onParamChange={updateParam}
-            onToggle={toggleOption}
-          />
-        </div>
-      </ScrollArea>
-
-      <div className="p-3 border-t border-border">
-        <ResultsSummary
-          dcBias={output.dc_bias}
-          smallSignal={output.small_signal}
-          showDC={template.analysis.dc_bias}
-          showAC={template.analysis.small_signal}
-        />
-      </div>
-    </div>
-  );
-
-  const CenterPane = () => (
-    <div className="h-full overflow-hidden bg-background">
-      <ScrollArea className="h-full">
-        <DerivationPane steps={output.derivation} lastChanged={lastChanged} />
-      </ScrollArea>
-    </div>
-  );
-
-  const RightPane = () => (
-    <div className="h-full overflow-hidden bg-background">
-      <PlotPane
-        frequencyResponse={output.frequency_response}
-        icVceCurves={output.ic_vce_curves}
-        transient={output.transient}
-        xyPlots={output.xy_plots}
-        operatingPoint={output.operating_point}
-        showIcVce={template.analysis.dc_bias}
-        showCustomPlots={template.analysis.custom_plots}
-      />
-    </div>
-  );
+  const handleSwitchCircuit = (id: string) => {
+    switchCircuit(id);
+    navigate(`/circuit/${id}`);
+  };
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
@@ -122,10 +179,11 @@ export function CircuitLab() {
               {leftPanelExpanded ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </Button>
           )}
-          <span className="text-primary font-mono font-bold text-xs md:text-sm tracking-wide hidden sm:inline">RED SKY</span>
-          <span className="text-muted-foreground text-[10px] md:text-xs font-mono hidden md:inline">CIRCUIT LAB</span>
+          <Link to="/" className="text-primary font-mono font-bold text-xs md:text-sm tracking-wide hidden sm:inline hover:underline flex items-center gap-1">
+            <ArrowLeft className="w-3 h-3" /> FLUXLAB
+          </Link>
           <div className="w-[180px] sm:w-[200px] md:w-auto">
-            <CircuitSelector circuitId={circuitId} onChange={switchCircuit} />
+            <CircuitSelector circuitId={circuitId} onChange={handleSwitchCircuit} />
           </div>
         </div>
         <div className="flex items-center gap-1 md:gap-2">
@@ -164,13 +222,13 @@ export function CircuitLab() {
               </TabsList>
               <div className="flex-1 overflow-hidden relative">
                 <TabsContent value="controls" className="m-0 h-full absolute inset-0">
-                  <LeftPane />
+                  <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
                 </TabsContent>
                 <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
-                  <CenterPane />
+                  <CenterPane output={output} lastChanged={lastChanged} />
                 </TabsContent>
                 <TabsContent value="plots" className="m-0 h-full absolute inset-0">
-                  <RightPane />
+                  <RightPane output={output} template={template} />
                 </TabsContent>
               </div>
             </Tabs>
@@ -188,14 +246,14 @@ export function CircuitLab() {
               onExpand={() => setLeftPanelExpanded(true)}
               className="min-w-[280px] border-r border-border transition-all duration-300 ease-in-out"
             >
-              <LeftPane />
+              <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} />
             </ResizablePanel>
 
             {leftPanelExpanded && <ResizableHandle withHandle />}
 
             {/* Center Pane — Derivations */}
-            <ResizablePanel defaultSize={rightPanelExpanded ? (leftPanelExpanded ? 40 : 65) : (leftPanelExpanded ? 75 : 100)} minSize={30}>
-              <CenterPane />
+            <ResizablePanel defaultSize={40} minSize={20}>
+              <CenterPane output={output} lastChanged={lastChanged} />
             </ResizablePanel>
 
             {rightPanelExpanded && <ResizableHandle withHandle />}
@@ -207,11 +265,12 @@ export function CircuitLab() {
               minSize={25}
               maxSize={50}
               collapsible={true}
+              collapsedSize={0}
               onCollapse={() => setRightPanelExpanded(false)}
               onExpand={() => setRightPanelExpanded(true)}
-              className="border-l border-border transition-all duration-300 ease-in-out"
+              className={`border-l border-border transition-all duration-300 ease-in-out ${rightPanelExpanded ? 'min-w-[280px]' : 'min-w-0'}`}
             >
-              <RightPane />
+              <RightPane output={output} template={template} />
             </ResizablePanel>
           </ResizablePanelGroup>
         )}
