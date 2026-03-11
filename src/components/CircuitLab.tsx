@@ -8,12 +8,12 @@ import { ResultsSummary } from '@/components/ResultsSummary';
 import { DerivationPane } from '@/components/DerivationPane';
 import { PlotPane } from '@/components/PlotPane';
 import { ConfigExplanation } from '@/components/ConfigExplanation';
+import * as React from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, LayoutGrid, Columns3 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronUp, ChevronDown } from 'lucide-react';
@@ -160,10 +160,10 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
-  const [leftPanelExpanded, setLeftPanelExpanded] = useState(true);
-  const [rightPanelExpanded, setRightPanelExpanded] = useState(true);
-  const [infoExpanded, setInfoExpanded] = useState(false);
-  const [tabMode, setTabMode] = useState(false);
+  const [leftPanelExpanded, setLeftPanelExpanded] = React.useState(true);
+  const [rightPanelExpanded, setRightPanelExpanded] = React.useState(true);
+  const [infoExpanded, setInfoExpanded] = React.useState(false);
+  const [tabMode, setTabMode] = React.useState(false);
 
   const {
     circuitId, template, params, options, output, lastChanged,

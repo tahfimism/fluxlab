@@ -1,11 +1,11 @@
 /**
  * ConfigExplanation — collapsible section showing circuit configuration details.
  */
+import * as React from 'react';
 import { ConfigSection } from '@/types/circuit';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
 
 interface ConfigExplanationProps {
   sections: ConfigSection[];
@@ -13,7 +13,7 @@ interface ConfigExplanationProps {
 }
 
 export function ConfigExplanation({ sections, circuitName }: ConfigExplanationProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = React.useState(false);
 
   if (!sections || sections.length === 0) return null;
 
