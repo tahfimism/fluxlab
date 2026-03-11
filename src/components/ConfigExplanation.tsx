@@ -37,10 +37,10 @@ export function ConfigExplanation({ sections, circuitName }: ConfigExplanationPr
         <div className="space-y-3">
           {sections.map((section, i) => (
             <div key={i} className="group">
-              <div className="text-[10px] font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
+              <div className="text-xs font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
                 {section.title}
               </div>
-              <p className="text-[11px] font-prose text-muted-foreground leading-relaxed">
+              <p className="text-sm font-prose text-muted-foreground leading-relaxed">
                 {section.content}
               </p>
             </div>

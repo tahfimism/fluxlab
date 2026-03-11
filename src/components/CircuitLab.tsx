@@ -20,6 +20,7 @@ import { ArrowLeft, ChevronUp, ChevronDown, Share2 } from 'lucide-react';
 import { InteractiveSchematic } from './InteractiveSchematic';
 import { SweepAnalysisModal } from './SweepAnalysisModal';
 import { useToast } from '@/hooks/use-toast';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './ui/resizable';
 
 function LeftPane({ template, params, options, lastChanged, lastDirection, updateParam, toggleOption, output, infoExpanded, setInfoExpanded, useESeries, setUseESeries }: any) {
   const activeInsight = React.useMemo(() => {
@@ -129,7 +130,7 @@ function LeftPane({ template, params, options, lastChanged, lastDirection, updat
   );
 }
 
-function CenterPane({ output, params, lastChanged, template }: any) {
+function CenterPane({ output, params, lastChanged, template, activeComponent, setActiveComponent }: any) {
   return (
     <div className="h-full flex flex-col overflow-hidden bg-background">
       <ScrollArea className="flex-1">
@@ -139,11 +140,11 @@ function CenterPane({ output, params, lastChanged, template }: any) {
             Interactive Circuit Diagram
           </span>
           <div className="rounded-sm flex items-center justify-center bg-[#0A0A0B] h-[240px] border border-border overflow-hidden">
-            <InteractiveSchematic circuitId={template.circuit_id} params={params} />
+            <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
           </div>
         </div>
         {/* Derivation steps */}
-        <DerivationPane steps={output.derivation} lastChanged={lastChanged} />
+        <DerivationPane steps={output.derivation} lastChanged={lastChanged} setActiveComponent={setActiveComponent} />
       </ScrollArea>
     </div>
   );
@@ -176,16 +177,16 @@ function MobileConfigTab({ template }: any) {
   return (
     <div className="h-full overflow-y-auto bg-background">
       <div className="px-3 py-2.5 border-b border-border">
-        <h2 className="text-[11px] font-mono font-bold text-primary uppercase tracking-widest">
+        <h2 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
           {template.name}
         </h2>
-        <p className="text-[10px] font-prose text-muted-foreground mt-0.5">{template.description}</p>
+        <p className="text-xs font-prose text-muted-foreground mt-0.5">{template.description}</p>
       </div>
       {template.configExplanation?.length > 0 && (
         <div className="p-3 space-y-4">
           {template.configExplanation.map((section: any, i: number) => (
             <div key={i}>
-              <div className="text-[10px] font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
+              <div className="text-xs font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
                 {section.title}
               </div>
               <p className="text-[11px] font-prose text-muted-foreground leading-relaxed">
@@ -207,9 +208,10 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   const [rightPanelExpanded, setRightPanelExpanded] = React.useState(true);
   const [infoExpanded, setInfoExpanded] = React.useState(false);
   const [tabMode, setTabMode] = React.useState(false);
+  const [activeComponent, setActiveComponent] = React.useState<string | null>(null);
 
   const {
-    circuitId, template, params, options, output, lastChanged, lastDirection,
+    circuitId, template, params, options, output, lastChanged, lastDirection, runMonteCarlo,
     switchCircuit, updateParam, toggleOption, runSweep, useESeries, setUseESeries
   } = useCircuitSolver(defaultCircuitId);
 
@@ -257,7 +259,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} lastDirection={lastDirection} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} useESeries={useESeries} setUseESeries={setUseESeries} />
           </TabsContent>
           <TabsContent value="derivations" className="m-0 h-full absolute inset-0">
-            <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} />
+            <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} />
           </TabsContent>
           <TabsContent value="plots" className="m-0 h-full absolute inset-0">
             <RightPane output={output} template={template} />
@@ -295,7 +297,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <SweepAnalysisModal template={template} runSweep={runSweep} />
+          <SweepAnalysisModal template={template} runSweep={runSweep} runMonteCarlo={runMonteCarlo} />
           <div className="h-4 w-px bg-border hidden sm:block mx-1" />
           <Button
             variant="ghost"
@@ -338,23 +340,27 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
       {/* Content */}
       <div className="flex flex-1 overflow-hidden">
         {useTabLayout ? tabContent : (
-          <>
+          <ResizablePanelGroup direction="horizontal">
             {leftPanelExpanded && (
-              <div className="w-[280px] shrink-0 border-r border-border">
+              <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="border-r border-border">
                 <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} lastDirection={lastDirection} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} useESeries={useESeries} setUseESeries={setUseESeries} />
-              </div>
+              </ResizablePanel>
             )}
 
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} />
-            </div>
+            {leftPanelExpanded && <ResizableHandle withHandle />}
+
+            <ResizablePanel defaultSize={45} minSize={30}>
+              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} />
+            </ResizablePanel>
+
+            {rightPanelExpanded && <ResizableHandle withHandle />}
 
             {rightPanelExpanded && (
-              <div className="w-[35%] min-w-[280px] shrink-0 border-l border-border">
+              <ResizablePanel defaultSize={35} minSize={20} maxSize={50} className="border-l border-border">
                 <RightPane output={output} template={template} />
-              </div>
+              </ResizablePanel>
             )}
-          </>
+          </ResizablePanelGroup>
         )}
       </div>
     </div>
