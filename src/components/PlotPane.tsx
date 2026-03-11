@@ -3,7 +3,11 @@
  * Uses dynamic import to keep bundle light.
  */
 import React, { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
+
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -35,6 +39,8 @@ interface PlotPaneProps {
 }
 
 export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, operatingPoint, showIcVce, showCustomPlots }: PlotPaneProps) {
+  const [expandedPlot, setExpandedPlot] = useState<{ title: string, data: any[], layout: any } | null>(null);
+
   const bodeData = useMemo(() => {
     const freqs = frequencyResponse.map(p => p.frequency);
     const mag = frequencyResponse.map(p => p.magnitude_db);
@@ -44,29 +50,98 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
 
   const plotConfig: Partial<Plotly.Config> = { displayModeBar: false, responsive: true };
 
+  const bodeMagData = [{
+    x: bodeData.freqs,
+    y: bodeData.mag,
+    type: 'scatter' as const,
+    mode: 'lines' as const,
+    line: { color: PRIMARY, width: 2 },
+    name: '|H(f)| dB',
+  }];
+  const bodeMagLayout = {
+    ...commonLayout,
+    title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
+    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
+    height: 200,
+    showlegend: false,
+  };
+
+  const bodePhaseData = [{
+    x: bodeData.freqs,
+    y: bodeData.phase,
+    type: 'scatter' as const,
+    mode: 'lines' as const,
+    line: { color: SECONDARY, width: 2 },
+    name: '∠H(f) °',
+  }];
+  const bodePhaseLayout = {
+    ...commonLayout,
+    title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
+    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 10 } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
+    height: 200,
+    showlegend: false,
+  };
+
+  const icVceData = [
+    ...icVceCurves.map((curve, i) => ({
+      x: curve.map(p => p.Vce),
+      y: curve.map(p => p.Ic),
+      type: 'scatter' as const,
+      mode: 'lines' as const,
+      line: { color: `hsl(${12 + i * 40}, 80%, 55%)`, width: 1.5 },
+      name: `Ib=${curve[0]?.Ib?.toFixed(0)}µA`,
+    })),
+    ...(operatingPoint ? [{
+      x: [operatingPoint.Vce],
+      y: [operatingPoint.Ic],
+      type: 'scatter' as const,
+      mode: 'markers' as const,
+      marker: { color: PRIMARY, size: 10, symbol: 'x' },
+      name: 'Q-point',
+    }] : []),
+  ];
+  const icVceLayout = {
+    ...commonLayout,
+    title: { text: 'Ic vs Vce', font: { size: 11, color: TEXT_COLOR } },
+    xaxis: { ...commonLayout.xaxis, title: { text: 'Vce (V)', font: { size: 10 } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Ic (mA)', font: { size: 10 } } },
+    height: 220,
+    showlegend: true,
+    legend: { font: { size: 8 }, bgcolor: 'transparent' },
+  };
+
+  const transientData = [
+    { x: transient.map(p => p.time), y: transient.map(p => p.v_in), type: 'scatter' as const, mode: 'lines' as const, line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
+    { x: transient.map(p => p.time), y: transient.map(p => p.v_out), type: 'scatter' as const, mode: 'lines' as const, line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
+  ];
+  const transientLayout = {
+    ...commonLayout,
+    title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
+    xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
+    height: 200,
+    showlegend: true,
+    legend: { font: { size: 8 }, bgcolor: 'transparent' },
+  };
+
   return (
     <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
       <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
         {/* Bode Magnitude */}
         {frequencyResponse.length > 0 && (
-          <div className="border border-border rounded-sm">
+          <div className="border border-border rounded-sm relative group">
+            <button
+              onClick={() => setExpandedPlot({ title: 'Bode — Magnitude', data: bodeMagData, layout: bodeMagLayout })}
+              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              title="Enlarge plot"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
             <Plot
-              data={[{
-                x: bodeData.freqs,
-                y: bodeData.mag,
-                type: 'scatter',
-                mode: 'lines',
-                line: { color: PRIMARY, width: 2 },
-                name: '|H(f)| dB',
-              }]}
-              layout={{
-                ...commonLayout,
-                title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-                yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
-                height: 200,
-                showlegend: false,
-              }}
+              data={bodeMagData}
+              layout={bodeMagLayout}
               config={plotConfig}
               style={{ width: '100%' }}
             />
@@ -75,24 +150,17 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
 
         {/* Bode Phase */}
         {frequencyResponse.length > 0 && (
-          <div className="border border-border rounded-sm">
+          <div className="border border-border rounded-sm relative group">
+            <button
+              onClick={() => setExpandedPlot({ title: 'Bode — Phase', data: bodePhaseData, layout: bodePhaseLayout })}
+              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              title="Enlarge plot"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
             <Plot
-              data={[{
-                x: bodeData.freqs,
-                y: bodeData.phase,
-                type: 'scatter',
-                mode: 'lines',
-                line: { color: SECONDARY, width: 2 },
-                name: '∠H(f) °',
-              }]}
-              layout={{
-                ...commonLayout,
-                title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, type: 'log', title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-                yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
-                height: 200,
-                showlegend: false,
-              }}
+              data={bodePhaseData}
+              layout={bodePhaseLayout}
               config={plotConfig}
               style={{ width: '100%' }}
             />
@@ -101,35 +169,17 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
 
         {/* Ic-Vce Curves */}
         {showIcVce && icVceCurves.length > 0 && (
-          <div className="border border-border rounded-sm">
+          <div className="border border-border rounded-sm relative group">
+            <button
+              onClick={() => setExpandedPlot({ title: 'Ic vs Vce', data: icVceData, layout: icVceLayout })}
+              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              title="Enlarge plot"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
             <Plot
-              data={[
-                ...icVceCurves.map((curve, i) => ({
-                  x: curve.map(p => p.Vce),
-                  y: curve.map(p => p.Ic),
-                  type: 'scatter' as const,
-                  mode: 'lines' as const,
-                  line: { color: `hsl(${12 + i * 40}, 80%, 55%)`, width: 1.5 },
-                  name: `Ib=${curve[0]?.Ib?.toFixed(0)}µA`,
-                })),
-                ...(operatingPoint ? [{
-                  x: [operatingPoint.Vce],
-                  y: [operatingPoint.Ic],
-                  type: 'scatter' as const,
-                  mode: 'markers' as const,
-                  marker: { color: PRIMARY, size: 10, symbol: 'x' },
-                  name: 'Q-point',
-                }] : []),
-              ]}
-              layout={{
-                ...commonLayout,
-                title: { text: 'Ic vs Vce', font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, title: { text: 'Vce (V)', font: { size: 10 } } },
-                yaxis: { ...commonLayout.yaxis, title: { text: 'Ic (mA)', font: { size: 10 } } },
-                height: 220,
-                showlegend: true,
-                legend: { font: { size: 8 }, bgcolor: 'transparent' },
-              }}
+              data={icVceData}
+              layout={icVceLayout}
               config={plotConfig}
               style={{ width: '100%' }}
             />
@@ -137,55 +187,83 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         )}
 
         {/* Custom XY Plots */}
-        {showCustomPlots && xyPlots && xyPlots.map((plot) => (
-          <div key={plot.id} className="border border-border rounded-sm">
-            <Plot
-              data={plot.data.map((series, i) => ({
-                x: series.points.map(p => p.x),
-                y: series.points.map(p => p.y),
-                type: 'scatter',
-                mode: 'lines',
-                line: { color: i === 0 ? PRIMARY : i === 1 ? SECONDARY : `hsl(${12 + i * 40}, 80%, 55%)`, width: 2 },
-                name: series.name,
-              }))}
-              layout={{
-                ...commonLayout,
-                title: { text: plot.title, font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, title: { text: plot.xLabel, font: { size: 10 } } },
-                yaxis: { ...commonLayout.yaxis, title: { text: plot.yLabel, font: { size: 10 } } },
-                height: 220,
-                showlegend: plot.data.length > 1,
-                legend: { font: { size: 8 }, bgcolor: 'transparent' },
-              }}
-              config={plotConfig}
-              style={{ width: '100%' }}
-            />
-          </div>
-        ))}
+        {showCustomPlots && xyPlots && xyPlots.map((plot) => {
+          const customData = plot.data.map((series, i) => ({
+            x: series.points.map(p => p.x),
+            y: series.points.map(p => p.y),
+            type: 'scatter' as const,
+            mode: 'lines' as const,
+            line: { color: i === 0 ? PRIMARY : i === 1 ? SECONDARY : `hsl(${12 + i * 40}, 80%, 55%)`, width: 2 },
+            name: series.name,
+          }));
+          const customLayout = {
+            ...commonLayout,
+            title: { text: plot.title, font: { size: 11, color: TEXT_COLOR } },
+            xaxis: { ...commonLayout.xaxis, title: { text: plot.xLabel, font: { size: 10 } } },
+            yaxis: { ...commonLayout.yaxis, title: { text: plot.yLabel, font: { size: 10 } } },
+            height: 220,
+            showlegend: plot.data.length > 1,
+            legend: { font: { size: 8 }, bgcolor: 'transparent' },
+          };
+          return (
+            <div key={plot.id} className="border border-border rounded-sm relative group">
+              <button
+                onClick={() => setExpandedPlot({ title: plot.title, data: customData, layout: customLayout })}
+                className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                title="Enlarge plot"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+              </button>
+              <Plot
+                data={customData}
+                layout={customLayout}
+                config={plotConfig}
+                style={{ width: '100%' }}
+              />
+            </div>
+          );
+        })}
 
         {/* Transient */}
         {transient.length > 0 && (
-          <div className="border border-border rounded-sm">
+          <div className="border border-border rounded-sm relative group">
+            <button
+              onClick={() => setExpandedPlot({ title: 'Transient Response', data: transientData, layout: transientLayout })}
+              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              title="Enlarge plot"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
             <Plot
-              data={[
-                { x: transient.map(p => p.time), y: transient.map(p => p.v_in), type: 'scatter', mode: 'lines', line: { color: MUTED, width: 1 }, name: 'V_in (mV)' },
-                { x: transient.map(p => p.time), y: transient.map(p => p.v_out), type: 'scatter', mode: 'lines', line: { color: PRIMARY, width: 2 }, name: 'V_out (mV)' },
-              ]}
-              layout={{
-                ...commonLayout,
-                title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
-                xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
-                yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
-                height: 200,
-                showlegend: true,
-                legend: { font: { size: 8 }, bgcolor: 'transparent' },
-              }}
+              data={transientData}
+              layout={transientLayout}
               config={plotConfig}
               style={{ width: '100%' }}
             />
           </div>
         )}
       </div>
+
+      <Dialog open={expandedPlot !== null} onOpenChange={(open) => !open && setExpandedPlot(null)}>
+        <DialogContent className="max-w-[90vw] w-[1200px] h-[85vh] bg-[#0A0A0B] border-border text-foreground flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-mono tracking-widest uppercase text-primary">
+              {expandedPlot?.title}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-hidden mt-4">
+            {expandedPlot && (
+              <Plot
+                data={expandedPlot.data}
+                layout={{ ...expandedPlot.layout, height: undefined, autosize: true }}
+                useResizeHandler={true}
+                config={plotConfig}
+                style={{ width: '100%', height: '100%' }}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </Suspense>
   );
 }

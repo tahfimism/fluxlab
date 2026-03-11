@@ -2,14 +2,21 @@
  * useCircuitSolver — connects component controls to solver engine.
  * Recomputes on every parameter/option change with <500ms target.
  */
+
 import * as React from 'react';
+
 import { circuits } from '@/circuits';
 import { SolverOutput, SweepResult } from '@/types/circuit';
 
 export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
+
   const [circuitId, setCircuitId] = React.useState(initialCircuitId);
+
   const entry = circuits[circuitId] || circuits['bjt_voltage_divider_ce'];
   const template = entry.template;
+  const workerRef = useRef<Worker | null>(null);
+  const msgIdCounter = useRef(0);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   // Initialize params from template defaults
   const [params, setParams] = React.useState<Record<string, number>>(() => {
@@ -49,10 +56,12 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     setLastChanged(id);
   }, []);
 
+
   // Memoized solver output — recomputes when params/options change
   const output: SolverOutput = React.useMemo(() => {
     return entry.solver(params, options);
   }, [entry, params, options]);
+
 
   // Sweep function
   const runSweep = React.useCallback((sweepParam: string, min: number, max: number, steps: number): SweepResult => {
@@ -78,6 +87,7 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
     options,
     output,
     lastChanged,
+    isCalculating,
     switchCircuit,
     updateParam,
     toggleOption,
