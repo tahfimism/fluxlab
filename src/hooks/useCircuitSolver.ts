@@ -27,6 +27,7 @@ export function useCircuitSolver(initialCircuitId = 'bjt_voltage_divider_ce') {
   const template = entry.template;
   const workerRef = useRef<Worker | null>(null);
   const msgIdCounter = useRef(0);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   // Initialize params from template defaults or URL
   const [params, setParams] = useState<Record<string, number>>(() => {
