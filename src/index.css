@@ -8,49 +8,56 @@
 @layer base {
   :root {
     /* Dark-only app — root IS dark */
-    --background: 240 7% 4%;          /* #0A0A0B */
-    --foreground: 0 0% 88%;           /* #E0E0E0 */
+    /* Background: #0f172a (Slate 900) */
+    --background: 222 47% 11%;
+    /* Foreground: #f8fafc (Slate 50) */
+    --foreground: 210 40% 98%;
 
-    --card: 240 4% 10%;               /* #18181A */
-    --card-foreground: 0 0% 88%;
+    /* Panels: #1f2937 (Gray 800) */
+    --card: 215 28% 17%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 240 4% 10%;
-    --popover-foreground: 0 0% 88%;
+    --popover: 215 28% 17%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 12 100% 50%;           /* #FF3300 — Red Sky accent */
-    --primary-foreground: 0 0% 100%;
+    /* Primary/Accent: Soft green (Emerald 400) - valid states */
+    --primary: 158 64% 52%;
+    --primary-foreground: 222 47% 11%;
 
-    --secondary: 240 3% 17%;          /* #2A2A2D — structural */
-    --secondary-foreground: 0 0% 88%;
+    /* Structural secondary: #374151 (Gray 700) */
+    --secondary: 215 19% 27%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 240 3% 17%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 215 19% 27%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 12 100% 50%;
-    --accent-foreground: 0 0% 100%;
+    /* Cyan Accent */
+    --accent: 189 94% 43%;
+    --accent-foreground: 222 47% 11%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    /* Amber (Warning) */
+    --destructive: 38 92% 50%;
+    --destructive-foreground: 222 47% 11%;
 
-    --border: 240 3% 17%;             /* #2A2A2D */
-    --input: 240 3% 22%;
-    --ring: 12 100% 50%;
+    --border: 215 19% 27%;
+    --input: 215 19% 27%;
+    --ring: 158 64% 52%;
 
-    --radius: 0.25rem;
+    --radius: 0.75rem;
 
     /* Custom tokens */
-    --highlight: 51 100% 50%;         /* #FFD700 — Kapton Yellow */
-    --surface: 240 4% 10%;
-    --grid: 240 3% 17%;
+    --highlight: 38 92% 50%;
+    --surface: 215 28% 17%;
+    --grid: 215 19% 27%;
 
-    --sidebar-background: 240 4% 8%;
-    --sidebar-foreground: 0 0% 88%;
-    --sidebar-primary: 12 100% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3% 14%;
-    --sidebar-accent-foreground: 0 0% 88%;
-    --sidebar-border: 240 3% 17%;
-    --sidebar-ring: 12 100% 50%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 158 64% 52%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 215 19% 27%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 215 19% 27%;
+    --sidebar-ring: 158 64% 52%;
   }
 }
 
@@ -61,15 +68,11 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Inter', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .font-prose {
-    font-family: 'Crimson Pro', serif;
+    font-family: 'Inter', sans-serif;
   }
 }
 
@@ -101,12 +104,12 @@ input[type="range"]:active {
   max-width: 100%;
 }
 ::-webkit-scrollbar-track {
-  background: hsl(240, 7%, 4%);
+  background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(240, 3%, 25%);
+  background: hsl(var(--border));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(12, 100%, 50%);
+  background: hsl(var(--primary));
 }

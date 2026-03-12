@@ -3,9 +3,8 @@
  */
 import * as React from 'react';
 import { ConfigSection } from '@/types/circuit';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown, BookOpen } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { BookOpen } from 'lucide-react';
+import { AppCard } from '@/components/AppCard';
 
 interface ConfigExplanationProps {
   sections: ConfigSection[];
@@ -13,40 +12,29 @@ interface ConfigExplanationProps {
 }
 
 export function ConfigExplanation({ sections, circuitName }: ConfigExplanationProps) {
-  const [open, setOpen] = React.useState(false);
-
   if (!sections || sections.length === 0) return null;
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="border-b border-border">
-      <CollapsibleTrigger asChild>
-        <Button
-          variant="ghost"
-          className="w-full flex justify-between items-center rounded-none px-3 py-2.5 h-auto hover:bg-muted/50 focus-visible:ring-inset gap-2"
-        >
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-3.5 h-3.5 text-primary" />
-            <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
-              Configuration Guide
-            </span>
-          </div>
-          <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-        </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="px-3 pb-3">
-        <div className="space-y-3">
-          {sections.map((section, i) => (
-            <div key={i} className="group">
-              <div className="text-xs font-mono font-bold text-primary/80 uppercase tracking-widest mb-1">
-                {section.title}
-              </div>
-              <p className="text-sm font-prose text-muted-foreground leading-relaxed">
-                {section.content}
-              </p>
-            </div>
-          ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+    <div className="flex flex-col h-full bg-background p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto w-full">
+      <div className="flex items-center gap-2 pb-4 border-b border-border">
+        <BookOpen className="w-5 h-5 text-primary" />
+        <h2 className="text-sm font-mono font-bold text-foreground uppercase tracking-widest">
+          {circuitName} Configuration Guide
+        </h2>
+      </div>
+
+      <div className="space-y-4">
+        {sections.map((section, i) => (
+          <AppCard key={i} className="p-4 sm:p-5 bg-card/50 border-border/50 hover:border-border transition-colors">
+            <h3 className="text-xs font-mono font-bold text-primary/90 uppercase tracking-widest mb-2.5">
+              {section.title}
+            </h3>
+            <p className="text-sm font-prose text-muted-foreground leading-relaxed">
+              {section.content}
+            </p>
+          </AppCard>
+        ))}
+      </div>
+    </div>
   );
 }

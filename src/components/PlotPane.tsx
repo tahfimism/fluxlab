@@ -13,20 +13,21 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
 
-const PLOT_BG = '#0A0A0B';
-const GRID_COLOR = '#2A2A2D';
-const PRIMARY = '#FF3300';
-const SECONDARY = '#FFD700';
-const TEXT_COLOR = '#E0E0E0';
-const MUTED = '#666666';
+const PLOT_BG = 'transparent'; // Let CSS variables handle background where possible, or use specific color
+const GRID_COLOR = 'hsl(215, 19%, 27%)'; // --border / --grid
+const PRIMARY = 'hsl(158, 64%, 52%)'; // --primary (emerald)
+const SECONDARY = 'hsl(189, 94%, 43%)'; // --accent (cyan)
+const TEXT_COLOR = 'hsl(210, 40%, 98%)'; // --foreground
+const MUTED = 'hsl(215, 20%, 65%)'; // --muted-foreground
 
 const commonLayout: Partial<Plotly.Layout> = {
   paper_bgcolor: PLOT_BG,
   plot_bgcolor: PLOT_BG,
-  font: { family: 'JetBrains Mono', color: TEXT_COLOR, size: 10 },
-  margin: { l: 50, r: 20, t: 30, b: 40 },
-  xaxis: { gridcolor: GRID_COLOR, zerolinecolor: GRID_COLOR },
-  yaxis: { gridcolor: GRID_COLOR, zerolinecolor: GRID_COLOR },
+  font: { family: 'Inter, sans-serif', color: TEXT_COLOR, size: 11 },
+  margin: { l: 50, r: 20, t: 40, b: 50 },
+  xaxis: { gridcolor: GRID_COLOR, zerolinecolor: GRID_COLOR, showline: true, linecolor: GRID_COLOR },
+  yaxis: { gridcolor: GRID_COLOR, zerolinecolor: GRID_COLOR, showline: true, linecolor: GRID_COLOR },
+  legend: { orientation: 'h', yanchor: 'top', y: -0.2, xanchor: 'center', x: 0.5, font: { size: 10, family: 'Inter, sans-serif' }, bgcolor: 'transparent' }
 };
 
 interface PlotPaneProps {
@@ -69,10 +70,10 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   }];
   const bodeMagLayout = {
     ...commonLayout,
-    title: { text: 'Bode — Magnitude', font: { size: 11, color: TEXT_COLOR } },
-    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-    yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 10 } } },
-    height: 200,
+    title: { text: 'Bode — Magnitude', font: { size: 12, color: TEXT_COLOR, family: 'Inter, sans-serif' } },
+    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Magnitude (dB)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    height: undefined, // Let responsive container handle height
     showlegend: false,
   };
 
@@ -86,10 +87,10 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   }];
   const bodePhaseLayout = {
     ...commonLayout,
-    title: { text: 'Bode — Phase', font: { size: 11, color: TEXT_COLOR } },
-    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 10 } } },
-    yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 10 } } },
-    height: 200,
+    title: { text: 'Bode — Phase', font: { size: 12, color: TEXT_COLOR, family: 'Inter, sans-serif' } },
+    xaxis: { ...commonLayout.xaxis, type: 'log' as const, title: { text: 'Frequency (Hz)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Phase (°)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    height: undefined,
     showlegend: false,
   };
 
@@ -113,12 +114,11 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   ];
   const icVceLayout = {
     ...commonLayout,
-    title: { text: 'Ic vs Vce', font: { size: 11, color: TEXT_COLOR } },
-    xaxis: { ...commonLayout.xaxis, title: { text: 'Vce (V)', font: { size: 10 } } },
-    yaxis: { ...commonLayout.yaxis, title: { text: 'Ic (mA)', font: { size: 10 } } },
-    height: 220,
+    title: { text: 'Ic vs Vce', font: { size: 12, color: TEXT_COLOR, family: 'Inter, sans-serif' } },
+    xaxis: { ...commonLayout.xaxis, title: { text: 'Vce (V)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Ic (mA)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    height: undefined,
     showlegend: true,
-    legend: { font: { size: 8 }, bgcolor: 'transparent' },
   };
 
   const transientData = [
@@ -127,21 +127,20 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   ];
   const transientLayout = {
     ...commonLayout,
-    title: { text: 'Transient Response', font: { size: 11, color: TEXT_COLOR } },
-    xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 10 } } },
-    yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 10 } } },
-    height: 200,
+    title: { text: 'Transient Response', font: { size: 12, color: TEXT_COLOR, family: 'Inter, sans-serif' } },
+    xaxis: { ...commonLayout.xaxis, title: { text: 'Time (ms)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    yaxis: { ...commonLayout.yaxis, title: { text: 'Voltage (mV)', font: { size: 11, family: 'Inter, sans-serif' } } },
+    height: undefined,
     showlegend: true,
-    legend: { font: { size: 8 }, bgcolor: 'transparent' },
   };
 
   return (
     <TooltipProvider>
     <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
-      <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
+      <div className="flex flex-col gap-4 h-full overflow-y-auto p-4 bg-background">
         {/* Bode Magnitude */}
         {deferredFreqResponse.length > 0 && (
-          <div className="border border-border rounded-sm relative group">
+          <div className="border-border/40 bg-card rounded-xl relative group p-2 shadow-sm border overflow-hidden resize-y min-h-[300px] flex flex-col">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -155,18 +154,21 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                 <p>Enlarge plot</p>
               </TooltipContent>
             </Tooltip>
-            <Plot
-              data={bodeMagData}
-              layout={bodeMagLayout}
-              config={plotConfig}
-              style={{ width: '100%' }}
-            />
+            <div className="flex-1 min-h-0 relative">
+              <Plot
+                data={bodeMagData}
+                layout={{...bodeMagLayout, autosize: true}}
+                useResizeHandler={true}
+                config={plotConfig}
+                style={{ width: '100%', height: '100%', position: 'absolute' }}
+              />
+            </div>
           </div>
         )}
 
         {/* Bode Phase */}
         {deferredFreqResponse.length > 0 && (
-          <div className="border border-border rounded-sm relative group">
+          <div className="border-border/40 bg-card rounded-xl relative group p-2 shadow-sm border overflow-hidden resize-y min-h-[300px] flex flex-col">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -180,18 +182,21 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                 <p>Enlarge plot</p>
               </TooltipContent>
             </Tooltip>
-            <Plot
-              data={bodePhaseData}
-              layout={bodePhaseLayout}
-              config={plotConfig}
-              style={{ width: '100%' }}
-            />
+            <div className="flex-1 min-h-0 relative">
+              <Plot
+                data={bodePhaseData}
+                layout={{...bodePhaseLayout, autosize: true}}
+                useResizeHandler={true}
+                config={plotConfig}
+                style={{ width: '100%', height: '100%', position: 'absolute' }}
+              />
+            </div>
           </div>
         )}
 
         {/* Ic-Vce Curves */}
         {showIcVce && deferredIcVceCurves.length > 0 && (
-          <div className="border border-border rounded-sm relative group">
+          <div className="border-border/40 bg-card rounded-xl relative group p-2 shadow-sm border overflow-hidden resize-y min-h-[300px] flex flex-col">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -205,12 +210,15 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                 <p>Enlarge plot</p>
               </TooltipContent>
             </Tooltip>
-            <Plot
-              data={icVceData}
-              layout={icVceLayout}
-              config={plotConfig}
-              style={{ width: '100%' }}
-            />
+            <div className="flex-1 min-h-0 relative">
+              <Plot
+                data={icVceData}
+                layout={{...icVceLayout, autosize: true}}
+                useResizeHandler={true}
+                config={plotConfig}
+                style={{ width: '100%', height: '100%', position: 'absolute' }}
+              />
+            </div>
           </div>
         )}
 
@@ -234,7 +242,7 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
             legend: { font: { size: 8 }, bgcolor: 'transparent' },
           };
           return (
-            <div key={plot.id} className="border border-border rounded-sm relative group">
+            <div key={plot.id} className="border-border/40 bg-card rounded-xl relative group p-2 shadow-sm border overflow-hidden resize-y min-h-[300px] flex flex-col">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -248,19 +256,22 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                   <p>Enlarge plot</p>
                 </TooltipContent>
               </Tooltip>
-              <Plot
-                data={customData}
-                layout={customLayout}
-                config={plotConfig}
-                style={{ width: '100%' }}
-              />
+              <div className="flex-1 min-h-0 relative">
+                <Plot
+                  data={customData}
+                  layout={{...customLayout, autosize: true}}
+                  useResizeHandler={true}
+                  config={plotConfig}
+                  style={{ width: '100%', height: '100%', position: 'absolute' }}
+                />
+              </div>
             </div>
           );
         })}
 
         {/* Transient */}
         {deferredTransient.length > 0 && (
-          <div className="border border-border rounded-sm relative group">
+          <div className="border-border/40 bg-card rounded-xl relative group p-2 shadow-sm border overflow-hidden resize-y min-h-[300px] flex flex-col">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -274,12 +285,15 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                 <p>Enlarge plot</p>
               </TooltipContent>
             </Tooltip>
-            <Plot
-              data={transientData}
-              layout={transientLayout}
-              config={plotConfig}
-              style={{ width: '100%' }}
-            />
+            <div className="flex-1 min-h-0 relative">
+              <Plot
+                data={transientData}
+                layout={{...transientLayout, autosize: true}}
+                useResizeHandler={true}
+                config={plotConfig}
+                style={{ width: '100%', height: '100%', position: 'absolute' }}
+              />
+            </div>
           </div>
         )}
       </div>
