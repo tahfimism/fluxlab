@@ -1,13 +1,9 @@
-/**
- * ControlPanel — sliders, numeric inputs, and toggle switches for circuit parameters.
- */
 import { ComponentDef, InsightRule } from '@/types/circuit';
-import { Slider } from '@/components/ui/slider';
 import * as React from 'react';
 import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { snapToESeries, E24_VALUES } from '@/lib/eSeries';
+import { ParameterInput } from '@/components/ParameterInput';
+import { AppCard } from '@/components/AppCard';
 import {
   Dialog,
   DialogContent,
@@ -26,67 +22,6 @@ interface ControlPanelProps {
   onParamChange: (id: string, value: number) => void;
   onToggle: (id: string) => void;
   onESeriesToggle: (enabled: boolean) => void;
-}
-
-function NumericInput({
-  compId,
-  value,
-  min,
-  max,
-  step,
-  disabled,
-  onCommit,
-}: {
-  compId: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number | string;
-  disabled: boolean;
-  onCommit: (id: string, val: number) => void;
-}) {
-  const [localValue, setLocalValue] = React.useState<string>(value.toString());
-
-  React.useEffect(() => {
-    setLocalValue(value.toString());
-  }, [value]);
-
-  const handleCommit = () => {
-    let parsed = parseFloat(localValue);
-    if (isNaN(parsed)) {
-      setLocalValue(value.toString());
-      return;
-    }
-
-    // Clamp to min/max
-    if (parsed < min) parsed = min;
-    if (parsed > max) parsed = max;
-
-    setLocalValue(parsed.toString());
-    onCommit(compId, parsed);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleCommit();
-      e.currentTarget.blur();
-    }
-  };
-
-  return (
-    <Input
-      type="number"
-      value={localValue}
-      onChange={(e) => setLocalValue(e.target.value)}
-      onBlur={handleCommit}
-      onKeyDown={handleKeyDown}
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      className="w-20 h-6 text-xs bg-background border-border font-mono text-right"
-    />
-  );
 }
 
 export function ControlPanel({ components, params, options, lastChanged, useESeries, insights, onParamChange, onToggle, onESeriesToggle }: ControlPanelProps) {
@@ -111,104 +46,90 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
   const selectedComp = components.find(c => c.id === selectedCompId);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between p-2 border border-border rounded-sm bg-muted/10 mb-4">
-        <Label className="text-xs font-mono text-foreground cursor-pointer" htmlFor="e-series-toggle">
-          Use Standard E-Series Components
-        </Label>
-        <Switch
-          id="e-series-toggle"
-          checked={useESeries}
-          onCheckedChange={onESeriesToggle}
-          className="scale-75"
-        />
+    <div className="space-y-4">
+      <AppCard className="p-3 bg-muted/10 border-border/40">
+        <div className="flex items-center justify-between">
+          <Label className="text-xs font-mono text-foreground cursor-pointer tracking-wide" htmlFor="e-series-toggle">
+            Use Standard E-Series Components
+          </Label>
+          <Switch
+            id="e-series-toggle"
+            checked={useESeries}
+            onCheckedChange={onESeriesToggle}
+            className="scale-90 data-[state=checked]:bg-primary"
+          />
+        </div>
+      </AppCard>
+
+      <div className="space-y-3">
+        {components.map(comp => {
+          const isOptional = comp.optional;
+          const isEnabled = !isOptional || options[comp.id] !== false;
+          const isActive = lastChanged === comp.id;
+          const hasInsights = insights && insights.some(r => r.paramId === comp.id);
+
+          return (
+            <AppCard
+              key={comp.id}
+              className={`p-3 transition-colors ${
+                isActive ? 'border-primary/50 bg-primary/5 shadow-sm' : 'border-border/40 bg-card hover:border-border'
+              } ${!isEnabled ? 'opacity-50 grayscale-[0.5]' : ''}`}
+            >
+              <div className="flex flex-col gap-2 relative">
+                {isOptional && (
+                  <div className="absolute top-0 right-0 z-10">
+                     <Switch
+                      checked={options[comp.id] !== false}
+                      onCheckedChange={() => onToggle(comp.id)}
+                      className="scale-75 data-[state=checked]:bg-primary"
+                    />
+                  </div>
+                )}
+
+                <div className={!isEnabled ? "pointer-events-none" : ""}>
+                   <ParameterInput
+                      label={comp.label}
+                      value={params[comp.id] ?? comp.value}
+                      min={comp.min}
+                      max={comp.max}
+                      step={useESeries && (comp.type === 'resistor' || comp.type === 'capacitor') ? (comp.max - comp.min) / 1000 : comp.step}
+                      unit={comp.unit || ''}
+                      onChange={(val) => onParamChange(comp.id, val)}
+                      infoClick={hasInsights ? () => handleLabelClick(comp.id) : undefined}
+                   />
+                </div>
+              </div>
+            </AppCard>
+          );
+        })}
       </div>
 
-      {components.map(comp => {
-        const isOptional = comp.optional;
-        const isEnabled = !isOptional || options[comp.id] !== false;
-        const isActive = lastChanged === comp.id;
-
-        return (
-          <div
-            key={comp.id}
-            className={`p-2 border rounded-sm transition-colors ${
-              isActive ? 'border-primary bg-primary/5' : 'border-border'
-            } ${!isEnabled ? 'opacity-40' : ''}`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <div
-                className="flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
-                onClick={() => handleLabelClick(comp.id)}
-                title="Click for insights"
-              >
-                <Label className="text-xs font-mono text-foreground cursor-pointer">
-                  {comp.label}
-                  {comp.unit && <span className="text-muted-foreground ml-1">({comp.unit})</span>}
-                </Label>
-                {insights && insights.some(r => r.paramId === comp.id) && (
-                  <Info className="w-3 h-3 text-primary/60" />
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <NumericInput
-                  compId={comp.id}
-                  value={params[comp.id] ?? comp.value}
-                  min={comp.min}
-                  max={comp.max}
-                  step={useESeries && (comp.type === 'resistor' || comp.type === 'capacitor') ? 'any' : comp.step}
-                  disabled={!isEnabled}
-                  onCommit={onParamChange}
-                />
-                {isOptional && (
-                  <Switch
-                    checked={options[comp.id] !== false}
-                    onCheckedChange={() => onToggle(comp.id)}
-                    className="scale-75"
-                  />
-                )}
-              </div>
-            </div>
-            {isEnabled && (
-              <Slider
-                value={[params[comp.id] ?? comp.value]}
-                onValueChange={([v]) => onParamChange(comp.id, v)}
-                min={comp.min}
-                max={comp.max}
-                step={useESeries && (comp.type === 'resistor' || comp.type === 'capacitor') ? (comp.max - comp.min) / 1000 : comp.step}
-                className="mt-1"
-              />
-            )}
-          </div>
-        );
-      })}
-
       <Dialog open={insightDialogOpen} onOpenChange={setInsightDialogOpen}>
-        <DialogContent className="sm:max-w-md bg-background border-border">
+        <DialogContent className="sm:max-w-md bg-card border-border shadow-lg">
           <DialogHeader>
-            <DialogTitle className="text-sm font-mono text-primary flex items-center gap-2 uppercase tracking-widest">
-              <Info className="w-4 h-4" />
+            <DialogTitle className="text-sm font-sans font-bold text-foreground flex items-center gap-2 uppercase tracking-wide">
+              <Info className="w-4 h-4 text-primary" />
               Insights: {selectedComp?.label || selectedCompId}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             {!currentInsightIncrease && !currentInsightDecrease && (
-              <p className="text-xs text-muted-foreground font-mono">
+              <p className="text-sm text-muted-foreground font-sans">
                 No specific insights available for this parameter.
               </p>
             )}
 
             {currentInsightIncrease && (
-              <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
-                <div className="flex items-center gap-2 mb-2">
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-3">
                   <TrendingUp className="w-4 h-4 text-emerald-500" />
-                  <span className="text-xs font-bold text-foreground font-mono">
+                  <span className="text-sm font-semibold text-emerald-500 font-sans tracking-wide">
                     When Increasing
                   </span>
                 </div>
-                <ul className="list-disc pl-5 space-y-1">
+                <ul className="list-disc pl-5 space-y-1.5">
                   {currentInsightIncrease.messages.map((msg, i) => (
-                    <li key={i} className="text-xs text-muted-foreground font-sans">
+                    <li key={i} className="text-sm text-muted-foreground font-sans leading-relaxed">
                       {msg}
                     </li>
                   ))}
@@ -217,16 +138,16 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
             )}
 
             {currentInsightDecrease && (
-              <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingDown className="w-4 h-4 text-rose-500" />
-                  <span className="text-xs font-bold text-foreground font-mono">
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <TrendingDown className="w-4 h-4 text-amber-500" />
+                  <span className="text-sm font-semibold text-amber-500 font-sans tracking-wide">
                     When Decreasing
                   </span>
                 </div>
-                <ul className="list-disc pl-5 space-y-1">
+                <ul className="list-disc pl-5 space-y-1.5">
                   {currentInsightDecrease.messages.map((msg, i) => (
-                    <li key={i} className="text-xs text-muted-foreground font-sans">
+                    <li key={i} className="text-sm text-muted-foreground font-sans leading-relaxed">
                       {msg}
                     </li>
                   ))}
