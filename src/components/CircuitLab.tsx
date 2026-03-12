@@ -195,68 +195,60 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   const useTabLayout = isMobile || tabMode;
 
   const tabContent = (
-    <div className="w-full h-full flex flex-col relative">
-      <div className="h-1/2 min-h-[300px] border-b border-border shrink-0">
-        <RightPane output={output} template={template} hideHeader />
-      </div>
-      <div className="flex-1 overflow-hidden bg-background">
-        <Tabs defaultValue="derivation" className="w-full h-full flex flex-col">
-          <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
-            <TabsTrigger value="guide" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+    <div className="w-full h-full flex flex-col relative bg-background">
+      <Tabs defaultValue="parameters" className="w-full h-full flex flex-col">
+        <div className="w-full overflow-x-auto border-b border-border bg-card/30 shrink-0 hide-scrollbar">
+          <TabsList className="w-max min-w-full justify-start rounded-none p-0 h-auto">
+            <TabsTrigger value="parameters" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+              Parameters
+            </TabsTrigger>
+            <TabsTrigger value="guide" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
               Guide
             </TabsTrigger>
-            <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+            <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
               Diagram
             </TabsTrigger>
-            <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+            <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
               Derivation
             </TabsTrigger>
-            <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+            <TabsTrigger value="graphs" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+              Graphs
+            </TabsTrigger>
+            <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
               Results
             </TabsTrigger>
           </TabsList>
-          <div className="flex-1 overflow-hidden relative">
-            <TabsContent value="guide" className="m-0 h-full absolute inset-0 overflow-y-auto">
-              <ConfigExplanation sections={template.configExplanation || []} circuitName={template.name} />
-            </TabsContent>
-            <TabsContent value="circuit" className="m-0 h-full absolute inset-0">
-              <div className="h-full w-full flex items-center justify-center p-4 bg-surface">
-                <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] w-full h-full max-h-[600px] border border-border overflow-hidden shadow-sm">
-                  <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
-                </div>
-              </div>
-            </TabsContent>
-            <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
-              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit  />
-            </TabsContent>
-            <TabsContent value="results" className="m-0 h-full absolute inset-0 p-4 overflow-y-auto">
-               <ResultsSummary
-                 dcBias={output.dc_bias}
-                 smallSignal={output.small_signal}
-                 showDC={template.analysis.dc_bias}
-                 showAC={template.analysis.small_signal}
-               />
-            </TabsContent>
-          </div>
-        </Tabs>
-      </div>
-
-      <Drawer snapPoints={[0.1, 0.5, 0.9]} activeSnapPoint={0.5} fadeFromIndex={1}>
-        <DrawerTrigger asChild>
-          <Button size="icon" className="fixed bottom-6 right-6 h-12 w-12 rounded-full shadow-lg z-50 group hover:shadow-xl transition-all">
-            <Settings2 className="w-6 h-6 text-primary-foreground" />
-            <span className="sr-only">Open Controls</span>
-          </Button>
-        </DrawerTrigger>
-        <DrawerContent className="h-full max-h-[90vh]">
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>Circuit Controls</DrawerTitle>
-          </DrawerHeader>
-          <div className="h-full overflow-hidden rounded-t-[10px] pb-8">
+        </div>
+        <div className="flex-1 overflow-hidden relative">
+          <TabsContent value="parameters" className="m-0 h-full absolute inset-0">
             <LeftPane template={template} params={params} options={options} lastChanged={lastChanged} lastDirection={lastDirection} updateParam={updateParam} toggleOption={toggleOption} output={output} infoExpanded={infoExpanded} setInfoExpanded={setInfoExpanded} useESeries={useESeries} setUseESeries={setUseESeries} />
-          </div>
-        </DrawerContent>
-      </Drawer>
+          </TabsContent>
+          <TabsContent value="guide" className="m-0 h-full absolute inset-0 overflow-y-auto">
+            <ConfigExplanation sections={template.configExplanation || []} circuitName={template.name} />
+          </TabsContent>
+          <TabsContent value="circuit" className="m-0 h-full absolute inset-0">
+            <div className="h-full w-full flex items-center justify-center p-4 bg-surface">
+              <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] w-full h-full max-h-[600px] border border-border overflow-hidden shadow-sm">
+                <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
+              </div>
+            </div>
+          </TabsContent>
+          <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
+            <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit />
+          </TabsContent>
+          <TabsContent value="graphs" className="m-0 h-full absolute inset-0">
+            <RightPane output={output} template={template} hideHeader />
+          </TabsContent>
+          <TabsContent value="results" className="m-0 h-full absolute inset-0 p-4 overflow-y-auto">
+            <ResultsSummary
+              dcBias={output.dc_bias}
+              smallSignal={output.small_signal}
+              showDC={template.analysis.dc_bias}
+              showAC={template.analysis.small_signal}
+            />
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 
@@ -359,23 +351,25 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
                  {/* Main Workspace inside Right Panel to be implemented via Tabs */}
                  <div className="h-full w-full flex flex-col bg-background">
                     <Tabs defaultValue="derivation" className="w-full h-full flex flex-col">
-                      <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
-                        <TabsTrigger value="guide" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Guide
-                        </TabsTrigger>
-                        <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Diagram
-                        </TabsTrigger>
-                        <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Derivation
-                        </TabsTrigger>
-                        <TabsTrigger value="graphs" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Graphs
-                        </TabsTrigger>
-                        <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Results
-                        </TabsTrigger>
-                      </TabsList>
+          <div className="w-full overflow-x-auto border-b border-border bg-card/30 shrink-0 hide-scrollbar">
+            <TabsList className="w-max min-w-full justify-start rounded-none p-0 h-auto">
+              <TabsTrigger value="guide" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+                Guide
+              </TabsTrigger>
+              <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+                Diagram
+              </TabsTrigger>
+              <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+                Derivation
+              </TabsTrigger>
+              <TabsTrigger value="graphs" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+                Graphs
+              </TabsTrigger>
+              <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2 shrink-0">
+                Results
+              </TabsTrigger>
+            </TabsList>
+          </div>
                       <div className="flex-1 overflow-hidden relative">
                         <TabsContent value="guide" className="m-0 h-full absolute inset-0 overflow-y-auto">
                           <ConfigExplanation sections={template.configExplanation || []} circuitName={template.name} />
