@@ -18,7 +18,7 @@ export const bjtCollectorFeedbackReverseDesignAcTemplate: CircuitTemplate = {
         { id: 'Vi', type: 'voltage_source', label: 'V_i (Peak)', unit: 'mV', value: 5, min: 0.1, max: 100, step: 0.1 },
         { id: 'freq', type: 'parameter', label: 'Frequency', unit: 'kHz', value: 1, min: 0.1, max: 100, step: 0.1 }
     ],
-    analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
+  analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
     configExplanation: [
         {
             title: 'Dual-Parameter Synthesis',
@@ -33,6 +33,22 @@ export const bjtCollectorFeedbackReverseDesignAcTemplate: CircuitTemplate = {
             content: '1. **The Beta Limit:** Looking at the current gain formula, $|A_i|$ can never mathematically exceed the transistor\'s $\\beta$. If you request an $|A_i| \\ge \\beta$, the required $R_F$ would be negative. The solver will clamp impossible requests.\n2. **Saturation Immunity:** Because $V_{CE} = V_{BE} + I_B R_F$, as long as $R_F > 0$, $V_{CE}$ will always be greater than $V_{BE}$ (0.7V). This configuration inherently protects itself from ever entering hard DC saturation!'
         }
     ],
+  insights: [
+    { paramId: 'Av_target', direction: 'increase', messages: ["Increasing AV_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'Av_target', direction: 'decrease', messages: ["Decreasing AV_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'Ai_target', direction: 'increase', messages: ["Increasing AI_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'Ai_target', direction: 'decrease', messages: ["Decreasing AI_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'ICQ', direction: 'increase', messages: ["Increasing ICQ alters the circuit parameters based on its specific role."] },
+    { paramId: 'ICQ', direction: 'decrease', messages: ["Decreasing ICQ alters the circuit parameters based on its specific role."] },
+    { paramId: 'beta', direction: 'increase', messages: ["Increases the DC current gain of the transistor.","For a given base current, collector current (Ic) increases, pushing the Q-point higher.","Increases AC input impedance (Zin) and may slightly increase voltage gain."] },
+    { paramId: 'beta', direction: 'decrease', messages: ["Decreases the DC current gain of the transistor.","Collector current (Ic) drops, pulling the Q-point lower and potentially towards cutoff.","Decreases AC input impedance (Zin)."] },
+    { paramId: 'VBE', direction: 'increase', messages: ["Models a higher forward voltage drop for the base-emitter junction.","Decreases the available voltage across the base resistor, reducing base current (Ib).","Shifts the Q-point slightly towards cutoff."] },
+    { paramId: 'VBE', direction: 'decrease', messages: ["Models a lower forward voltage drop for the base-emitter junction (e.g. at higher temperatures).","Increases the available voltage across the base resistor, increasing base current (Ib).","Shifts the Q-point slightly towards saturation."] },
+    { paramId: 'Vi', direction: 'increase', messages: ["Increases the amplitude of the input AC signal.","Results in a larger output voltage swing.","If increased beyond the linear region (headroom), the output waveform will experience clipping distortion."] },
+    { paramId: 'Vi', direction: 'decrease', messages: ["Decreases the amplitude of the input AC signal.","Results in a smaller output voltage swing.","Maintains the transistor firmly within its linear active region."] },
+    { paramId: 'freq', direction: 'increase', messages: ["Increases the operating frequency of the AC signal.","Capacitors act more like short circuits, which is ideal for mid-band operation.","If increased too much, parasitic capacitances (not modeled here) would start to reduce gain."] },
+    { paramId: 'freq', direction: 'decrease', messages: ["Decreases the operating frequency of the AC signal.","Coupling and bypass capacitors present higher reactance.","If decreased below the lower cutoff frequency, the output signal will be heavily attenuated."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
@@ -199,7 +215,7 @@ export const bjtCollectorFeedbackReverseDesignAcSolver: SolverFn = (params, opti
         transient: [],
         xy_plots,
         derivation,
-        insights: [], // Strictly satisfying the updated guide
+        // Strictly satisfying the updated guide
         operating_point: { Vce: fmt(Vce), Ic: fmt(ICQ * 1e3) },
     };
 };

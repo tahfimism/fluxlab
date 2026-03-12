@@ -29,61 +29,27 @@ export const bjtCeTemplate: CircuitTemplate = {
     { title: 'Load Resistor (R_L)', content: 'R_L in parallel with R_C reduces the effective collector resistance, lowering voltage gain. Toggle to see the unloaded vs loaded gain difference.' },
   ],
   insights: [
-    {
-      paramId: 'RC',
-      direction: 'increase',
-      messages: [
-        'Voltage gain magnitude increases (|Av| ∝ Rc)',
-        'Output impedance increases (Zout ≈ Rc)',
-        'DC Collector Voltage (Vc) decreases, bringing the BJT closer to saturation',
-      ]
-    },
-    {
-      paramId: 'RC',
-      direction: 'decrease',
-      messages: [
-        'Voltage gain magnitude decreases (|Av| ∝ Rc)',
-        'Output impedance decreases (Zout ≈ Rc)',
-        'DC Collector Voltage (Vc) increases, giving more headroom before saturation',
-      ]
-    },
-    {
-      paramId: 'RE',
-      direction: 'increase',
-      messages: [
-        'DC Bias stability improves due to stronger negative feedback',
-        'If unbypassed, voltage gain magnitude decreases significantly (|Av| ≈ Rc/Re)',
-        'Input impedance (Zin) increases (Zin ∝ β·Re)',
-      ]
-    },
-    {
-      paramId: 'RE',
-      direction: 'decrease',
-      messages: [
-        'DC Bias stability worsens (more sensitive to β variations)',
-        'If unbypassed, voltage gain magnitude increases',
-        'Input impedance (Zin) decreases',
-      ]
-    },
-    {
-      paramId: 'R1',
-      direction: 'increase',
-      messages: [
-        'Base voltage (Vb) decreases',
-        'Collector current (Ic) decreases',
-        'BJT moves closer to cutoff region',
-      ]
-    },
-    {
-      paramId: 'RL',
-      direction: 'decrease',
-      messages: [
-        'Effective AC load resistance decreases (Rc || RL)',
-        'Voltage gain magnitude decreases',
-        'More signal current is delivered to the load rather than the collector resistor',
-      ]
-    },
-  ],
+    { paramId: 'VCC', direction: 'increase', messages: ["Raises the DC load line, increasing quiescent Vce/Vds.","Provides more output voltage swing headroom before saturation.","Increases overall power dissipation in the circuit."] },
+    { paramId: 'VCC', direction: 'decrease', messages: ["Lowers the DC load line, reducing Vce/Vds headroom.","Increases the likelihood of the output signal clipping prematurely.","Decreases overall power consumption."] },
+    { paramId: 'R1', direction: 'increase', messages: ["Increases the resistance in the base biasing network (R1).","Decreases the base current (Ib), shifting the Q-point closer to cutoff.","Collector current (Ic) drops, causing quiescent Vce to increase."] },
+    { paramId: 'R1', direction: 'decrease', messages: ["Decreases the resistance in the base biasing network (R1).","Increases the base current (Ib), shifting the Q-point closer to saturation.","Collector current (Ic) rises, causing quiescent Vce to decrease."] },
+    { paramId: 'R2', direction: 'increase', messages: ["Increases the resistance in the base biasing network (R2).","Decreases the base current (Ib), shifting the Q-point closer to cutoff.","Collector current (Ic) drops, causing quiescent Vce to increase."] },
+    { paramId: 'R2', direction: 'decrease', messages: ["Decreases the resistance in the base biasing network (R2).","Increases the base current (Ib), shifting the Q-point closer to saturation.","Collector current (Ic) rises, causing quiescent Vce to decrease."] },
+    { paramId: 'RC', direction: 'increase', messages: ["Increases the voltage drop across the collector/drain resistor (RC).","Shifts the Q-point closer to saturation (lower Vce/Vds).","In AC analysis, this generally increases the magnitude of the voltage gain (|Av|) but also increases output impedance (Zout)."] },
+    { paramId: 'RC', direction: 'decrease', messages: ["Decreases the voltage drop across the collector/drain resistor (RC).","Shifts the Q-point closer to cutoff, providing more voltage headroom.","In AC analysis, this reduces the voltage gain (|Av|) and decreases output impedance (Zout)."] },
+    { paramId: 'RE', direction: 'increase', messages: ["Increases negative DC feedback from the emitter/source resistor (RE).","Improves Q-point stability against temperature and beta/gm variations.","Decreases collector/drain current. If unbypassed, it severely reduces AC voltage gain while significantly increasing input impedance."] },
+    { paramId: 'RE', direction: 'decrease', messages: ["Reduces negative DC feedback from the emitter/source resistor (RE).","Makes the Q-point more sensitive to parameter variations.","Increases collector/drain current. If unbypassed, it increases AC voltage gain but lowers input impedance."] },
+    { paramId: 'RL', direction: 'increase', messages: ["Reduces the loading effect on the amplifier output.","Increases the effective AC voltage gain closer to the unloaded or open-circuit gain.","Allows for a larger output voltage swing without clipping."] },
+    { paramId: 'RL', direction: 'decrease', messages: ["Increases the loading effect on the amplifier output.","Decreases the effective AC voltage gain as more signal is dropped across the internal output impedance.","May cause premature signal clipping or distortion if the load draws too much current."] },
+    { paramId: 'beta', direction: 'increase', messages: ["Increases the DC current gain of the transistor.","For a given base current, collector current (Ic) increases, pushing the Q-point higher.","Increases AC input impedance (Zin) and may slightly increase voltage gain."] },
+    { paramId: 'beta', direction: 'decrease', messages: ["Decreases the DC current gain of the transistor.","Collector current (Ic) drops, pulling the Q-point lower and potentially towards cutoff.","Decreases AC input impedance (Zin)."] },
+    { paramId: 'CE', direction: 'increase', messages: ["Increases the capacitance of CE.","Lowers the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency downward, improving the low-frequency response of the circuit."] },
+    { paramId: 'CE', direction: 'decrease', messages: ["Decreases the capacitance of CE.","Increases the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency upward, reducing the low-frequency response."] },
+    { paramId: 'C1', direction: 'increase', messages: ["Increases the capacitance of C1.","Lowers the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency downward, improving the low-frequency response of the circuit."] },
+    { paramId: 'C1', direction: 'decrease', messages: ["Decreases the capacitance of C1.","Increases the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency upward, reducing the low-frequency response."] },
+    { paramId: 'C2', direction: 'increase', messages: ["Increases the capacitance of C2.","Lowers the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency downward, improving the low-frequency response of the circuit."] },
+    { paramId: 'C2', direction: 'decrease', messages: ["Decreases the capacitance of C2.","Increases the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency upward, reducing the low-frequency response."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));

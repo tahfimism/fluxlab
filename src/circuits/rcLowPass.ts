@@ -20,6 +20,14 @@ export const rcLowPassTemplate: CircuitTemplate = {
     { title: 'Frequency Response', content: 'Below f_c, signals pass with minimal attenuation. Above f_c, the output rolls off at -20 dB/decade. The phase shifts from 0° to -90° as frequency increases.' },
     { title: 'Component Selection', content: 'Increasing R or C lowers the cutoff frequency. Choose values based on your desired passband — typical audio filters use R in kΩ range and C in nF to µF range.' },
   ],
+  insights: [
+    { paramId: 'R', direction: 'increase', messages: ["Increases the resistance of R.","According to Ohm's law, this will decrease the current through this branch if voltage is constant.","Increases the voltage drop across it for a given current, potentially altering the bias point."] },
+    { paramId: 'R', direction: 'decrease', messages: ["Decreases the resistance of R.","According to Ohm's law, this will increase the current through this branch if voltage is constant.","Decreases the voltage drop across it for a given current."] },
+    { paramId: 'C', direction: 'increase', messages: ["Increases the capacitance of C.","Lowers the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency downward, improving the low-frequency response of the circuit."] },
+    { paramId: 'C', direction: 'decrease', messages: ["Decreases the capacitance of C.","Increases the capacitive reactance (Xc) at a given frequency.","Shifts the lower cutoff frequency upward, reducing the low-frequency response."] },
+    { paramId: 'Vin', direction: 'increase', messages: ["Increases the amplitude of the input AC signal.","Results in a larger output voltage swing.","If increased beyond the linear region (headroom), the output waveform will experience clipping distortion."] },
+    { paramId: 'Vin', direction: 'decrease', messages: ["Decreases the amplitude of the input AC signal.","Results in a smaller output voltage swing.","Maintains the transistor firmly within its linear active region."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));

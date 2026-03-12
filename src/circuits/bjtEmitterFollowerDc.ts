@@ -16,7 +16,7 @@ export const bjtEmitterFollowerDcTemplate: CircuitTemplate = {
         { id: 'beta', type: 'parameter', label: 'β', unit: '', value: 90, min: 10, max: 300, step: 1 },
         { id: 'VBE', type: 'parameter', label: 'V_{BE}', unit: 'V', value: 0.7, min: 0.3, max: 1.2, step: 0.1 },
     ],
-    analysis: { dc_bias: true, small_signal: false, frequency_response: false, custom_plots: true },
+  analysis: { dc_bias: true, small_signal: false, frequency_response: false, custom_plots: true },
     configExplanation: [
         {
             title: 'Configuration Description',
@@ -31,6 +31,18 @@ export const bjtEmitterFollowerDcTemplate: CircuitTemplate = {
             content: 'Because the collector is grounded, $V_C = 0\\text{ V}$. This makes the collector-emitter voltage mathematically equal to the negation of the emitter voltage ($V_{CE} = -V_E$). The maximum theoretical saturation current $I_{C(sat)}$ is determined entirely by the $V_{EE}$ supply and the emitter resistor $R_E$.',
         },
     ],
+  insights: [
+    { paramId: 'VEE', direction: 'increase', messages: ["Makes the negative supply less negative (closer to 0V).","Can reduce the dynamic range for negative signal swings.","May alter the bias point of the active components."] },
+    { paramId: 'VEE', direction: 'decrease', messages: ["Makes the negative supply more negative.","Increases the dynamic range for negative signal swings.","Increases total voltage across the circuit, increasing power dissipation."] },
+    { paramId: 'RB', direction: 'increase', messages: ["Increases the resistance in the base biasing network (RB).","Decreases the base current (Ib), shifting the Q-point closer to cutoff.","Collector current (Ic) drops, causing quiescent Vce to increase."] },
+    { paramId: 'RB', direction: 'decrease', messages: ["Decreases the resistance in the base biasing network (RB).","Increases the base current (Ib), shifting the Q-point closer to saturation.","Collector current (Ic) rises, causing quiescent Vce to decrease."] },
+    { paramId: 'RE', direction: 'increase', messages: ["Increases negative DC feedback from the emitter/source resistor (RE).","Improves Q-point stability against temperature and beta/gm variations.","Decreases collector/drain current. If unbypassed, it severely reduces AC voltage gain while significantly increasing input impedance."] },
+    { paramId: 'RE', direction: 'decrease', messages: ["Reduces negative DC feedback from the emitter/source resistor (RE).","Makes the Q-point more sensitive to parameter variations.","Increases collector/drain current. If unbypassed, it increases AC voltage gain but lowers input impedance."] },
+    { paramId: 'beta', direction: 'increase', messages: ["Increases the DC current gain of the transistor.","For a given base current, collector current (Ic) increases, pushing the Q-point higher.","Increases AC input impedance (Zin) and may slightly increase voltage gain."] },
+    { paramId: 'beta', direction: 'decrease', messages: ["Decreases the DC current gain of the transistor.","Collector current (Ic) drops, pulling the Q-point lower and potentially towards cutoff.","Decreases AC input impedance (Zin)."] },
+    { paramId: 'VBE', direction: 'increase', messages: ["Models a higher forward voltage drop for the base-emitter junction.","Decreases the available voltage across the base resistor, reducing base current (Ib).","Shifts the Q-point slightly towards cutoff."] },
+    { paramId: 'VBE', direction: 'decrease', messages: ["Models a lower forward voltage drop for the base-emitter junction (e.g. at higher temperatures).","Increases the available voltage across the base resistor, increasing base current (Ib).","Shifts the Q-point slightly towards saturation."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
