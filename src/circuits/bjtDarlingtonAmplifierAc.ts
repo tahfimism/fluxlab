@@ -20,7 +20,7 @@ export const bjtDarlingtonAmplifierAcTemplate: CircuitTemplate = {
         { id: 'Vi', type: 'voltage_source', label: 'V_i (Peak)', unit: 'mV', value: 10, min: 1, max: 500, step: 1 },
         { id: 'freq', type: 'parameter', label: 'Frequency', unit: 'kHz', value: 1, min: 0.1, max: 100, step: 0.1 }
     ],
-    analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
+  analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
     configExplanation: [
         {
             title: 'Configuration Characteristics',
@@ -35,6 +35,26 @@ export const bjtDarlingtonAmplifierAcTemplate: CircuitTemplate = {
             content: '**Advantages:** The Darlington pair provides incredible current gain ($A_i$) and unmatched input impedance ($Z_i$). It is heavily utilized when a signal source cannot provide enough power (current) to drive a low-impedance load, acting as an extreme buffer stage.\n\n**Disadvantages:** It cannot amplify voltage ($A_v \\approx 1$). Additionally, because there are two base-emitter junctions in series, the required DC bias voltage to turn the pair on is doubled ($V_{BE1} + V_{BE2} \\approx 1.4\\text{ V}$).'
         }
     ],
+  insights: [
+    { paramId: 'VCC', direction: 'increase', messages: ["Raises the DC load line, increasing quiescent Vce/Vds.","Provides more output voltage swing headroom before saturation.","Increases overall power dissipation in the circuit."] },
+    { paramId: 'VCC', direction: 'decrease', messages: ["Lowers the DC load line, reducing Vce/Vds headroom.","Increases the likelihood of the output signal clipping prematurely.","Decreases overall power consumption."] },
+    { paramId: 'RB', direction: 'increase', messages: ["Increases the resistance in the base biasing network (RB).","Decreases the base current (Ib), shifting the Q-point closer to cutoff.","Collector current (Ic) drops, causing quiescent Vce to increase."] },
+    { paramId: 'RB', direction: 'decrease', messages: ["Decreases the resistance in the base biasing network (RB).","Increases the base current (Ib), shifting the Q-point closer to saturation.","Collector current (Ic) rises, causing quiescent Vce to decrease."] },
+    { paramId: 'RE', direction: 'increase', messages: ["Increases negative DC feedback from the emitter/source resistor (RE).","Improves Q-point stability against temperature and beta/gm variations.","Decreases collector/drain current. If unbypassed, it severely reduces AC voltage gain while significantly increasing input impedance."] },
+    { paramId: 'RE', direction: 'decrease', messages: ["Reduces negative DC feedback from the emitter/source resistor (RE).","Makes the Q-point more sensitive to parameter variations.","Increases collector/drain current. If unbypassed, it increases AC voltage gain but lowers input impedance."] },
+    { paramId: 'beta1', direction: 'increase', messages: ["Increasing BETA1 alters the circuit parameters based on its specific role."] },
+    { paramId: 'beta1', direction: 'decrease', messages: ["Decreasing BETA1 alters the circuit parameters based on its specific role."] },
+    { paramId: 'beta2', direction: 'increase', messages: ["Increasing BETA2 alters the circuit parameters based on its specific role."] },
+    { paramId: 'beta2', direction: 'decrease', messages: ["Decreasing BETA2 alters the circuit parameters based on its specific role."] },
+    { paramId: 'VBE1', direction: 'increase', messages: ["Increasing VBE1 alters the circuit parameters based on its specific role."] },
+    { paramId: 'VBE1', direction: 'decrease', messages: ["Decreasing VBE1 alters the circuit parameters based on its specific role."] },
+    { paramId: 'VBE2', direction: 'increase', messages: ["Increasing VBE2 alters the circuit parameters based on its specific role."] },
+    { paramId: 'VBE2', direction: 'decrease', messages: ["Decreasing VBE2 alters the circuit parameters based on its specific role."] },
+    { paramId: 'Vi', direction: 'increase', messages: ["Increases the amplitude of the input AC signal.","Results in a larger output voltage swing.","If increased beyond the linear region (headroom), the output waveform will experience clipping distortion."] },
+    { paramId: 'Vi', direction: 'decrease', messages: ["Decreases the amplitude of the input AC signal.","Results in a smaller output voltage swing.","Maintains the transistor firmly within its linear active region."] },
+    { paramId: 'freq', direction: 'increase', messages: ["Increases the operating frequency of the AC signal.","Capacitors act more like short circuits, which is ideal for mid-band operation.","If increased too much, parasitic capacitances (not modeled here) would start to reduce gain."] },
+    { paramId: 'freq', direction: 'decrease', messages: ["Decreases the operating frequency of the AC signal.","Coupling and bypass capacitors present higher reactance.","If decreased below the lower cutoff frequency, the output signal will be heavily attenuated."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
@@ -194,7 +214,7 @@ export const bjtDarlingtonAmplifierAcSolver: SolverFn = (params, options) => {
         transient: [],
         xy_plots,
         derivation,
-        insights: [], // Strictly satisfying the updated required array from the guide
+        // Strictly satisfying the updated required array from the guide
         operating_point: { Vce: fmt(Vce2), Ic: fmt(Ie2 * 1e3) }, // Ie2 approx equals Ic2
     };
 };

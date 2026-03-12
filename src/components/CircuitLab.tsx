@@ -23,11 +23,6 @@ import { useToast } from '@/hooks/use-toast';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './ui/resizable';
 
 function LeftPane({ template, params, options, lastChanged, lastDirection, updateParam, toggleOption, output, infoExpanded, setInfoExpanded, useESeries, setUseESeries }: any) {
-  const activeInsight = React.useMemo(() => {
-    if (!template.insights || !lastChanged || !lastDirection) return null;
-    return template.insights.find((rule: any) => rule.paramId === lastChanged && rule.direction === lastDirection);
-  }, [template.insights, lastChanged, lastDirection]);
-
   return (
     <div className="h-full flex flex-col overflow-hidden bg-background relative">
       {/* Header */}
@@ -44,39 +39,6 @@ function LeftPane({ template, params, options, lastChanged, lastDirection, updat
         circuitName={template.name}
       />
 
-      {/* Concept Insights */}
-      {template.insights && template.insights.length > 0 && (
-        <div className="border-b border-border bg-muted/10">
-          <Collapsible>
-            <CollapsibleTrigger className="flex items-center justify-between w-full px-3 py-1.5 hover:bg-muted/20 transition-colors">
-              <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-secondary animate-pulse" />
-                Concept Insights
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="px-3 pb-3 space-y-2">
-              {activeInsight ? (
-                <div className="bg-background border border-border rounded-sm p-2 text-xs font-mono text-muted-foreground">
-                  <span className="text-secondary font-bold block mb-1">
-                    When {lastChanged} {lastDirection}s:
-                  </span>
-                  <ul className="list-disc pl-4 space-y-1 text-[10px] leading-tight">
-                    {activeInsight.messages.map((msg: string, i: number) => (
-                      <li key={i}>{msg}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="text-[10px] font-mono text-muted-foreground/60 italic p-2 border border-border/50 border-dashed rounded-sm">
-                  Adjust a parameter to see its effect on circuit behavior.
-                </div>
-              )}
-            </CollapsibleContent>
-          </Collapsible>
-        </div>
-      )}
-
       {/* Parameters header */}
       <div className="px-3 py-1.5 bg-muted/20 border-b border-border shrink-0">
         <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
@@ -92,6 +54,7 @@ function LeftPane({ template, params, options, lastChanged, lastDirection, updat
             params={params}
             options={options}
             lastChanged={lastChanged}
+            insights={template.insights}
             onParamChange={updateParam}
             onToggle={toggleOption}
             useESeries={useESeries}

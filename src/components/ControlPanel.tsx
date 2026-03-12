@@ -1,13 +1,20 @@
 /**
  * ControlPanel — sliders, numeric inputs, and toggle switches for circuit parameters.
  */
-import { ComponentDef } from '@/types/circuit';
+import { ComponentDef, InsightRule } from '@/types/circuit';
 import { Slider } from '@/components/ui/slider';
-import { useState } from 'react';
+import * as React from 'react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { snapToESeries, E24_VALUES } from '@/lib/eSeries';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { TrendingUp, TrendingDown, Info } from 'lucide-react';
 
 interface ControlPanelProps {
   components: ComponentDef[];
@@ -15,12 +22,33 @@ interface ControlPanelProps {
   options: Record<string, boolean>;
   lastChanged: string | null;
   useESeries: boolean;
+  insights?: InsightRule[];
   onParamChange: (id: string, value: number) => void;
   onToggle: (id: string) => void;
   onESeriesToggle: (enabled: boolean) => void;
 }
 
-export function ControlPanel({ components, params, options, lastChanged, useESeries, onParamChange, onToggle, onESeriesToggle }: ControlPanelProps) {
+export function ControlPanel({ components, params, options, lastChanged, useESeries, insights, onParamChange, onToggle, onESeriesToggle }: ControlPanelProps) {
+  const [insightDialogOpen, setInsightDialogOpen] = React.useState(false);
+  const [selectedCompId, setSelectedCompId] = React.useState<string | null>(null);
+
+  const handleLabelClick = (compId: string) => {
+    setSelectedCompId(compId);
+    setInsightDialogOpen(true);
+  };
+
+  const currentInsightIncrease = React.useMemo(() => {
+    if (!insights || !selectedCompId) return null;
+    return insights.find(r => r.paramId === selectedCompId && r.direction === 'increase');
+  }, [insights, selectedCompId]);
+
+  const currentInsightDecrease = React.useMemo(() => {
+    if (!insights || !selectedCompId) return null;
+    return insights.find(r => r.paramId === selectedCompId && r.direction === 'decrease');
+  }, [insights, selectedCompId]);
+
+  const selectedComp = components.find(c => c.id === selectedCompId);
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between p-2 border border-border rounded-sm bg-muted/10 mb-4">
@@ -48,10 +76,19 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
             } ${!isEnabled ? 'opacity-40' : ''}`}
           >
             <div className="flex items-center justify-between mb-1">
-              <Label className="text-xs font-mono text-foreground">
-                {comp.label}
-                {comp.unit && <span className="text-muted-foreground ml-1">({comp.unit})</span>}
-              </Label>
+              <div
+                className="flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => handleLabelClick(comp.id)}
+                title="Click for insights"
+              >
+                <Label className="text-xs font-mono text-foreground cursor-pointer">
+                  {comp.label}
+                  {comp.unit && <span className="text-muted-foreground ml-1">({comp.unit})</span>}
+                </Label>
+                {insights && insights.some(r => r.paramId === comp.id) && (
+                  <Info className="w-3 h-3 text-primary/60" />
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
@@ -85,6 +122,60 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
           </div>
         );
       })}
+
+      <Dialog open={insightDialogOpen} onOpenChange={setInsightDialogOpen}>
+        <DialogContent className="sm:max-w-md bg-background border-border">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-mono text-primary flex items-center gap-2 uppercase tracking-widest">
+              <Info className="w-4 h-4" />
+              Insights: {selectedComp?.label || selectedCompId}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            {!currentInsightIncrease && !currentInsightDecrease && (
+              <p className="text-xs text-muted-foreground font-mono">
+                No specific insights available for this parameter.
+              </p>
+            )}
+
+            {currentInsightIncrease && (
+              <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-4 h-4 text-emerald-500" />
+                  <span className="text-xs font-bold text-foreground font-mono">
+                    When Increasing
+                  </span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1">
+                  {currentInsightIncrease.messages.map((msg, i) => (
+                    <li key={i} className="text-xs text-muted-foreground font-sans">
+                      {msg}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {currentInsightDecrease && (
+              <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingDown className="w-4 h-4 text-rose-500" />
+                  <span className="text-xs font-bold text-foreground font-mono">
+                    When Decreasing
+                  </span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1">
+                  {currentInsightDecrease.messages.map((msg, i) => (
+                    <li key={i} className="text-xs text-muted-foreground font-sans">
+                      {msg}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

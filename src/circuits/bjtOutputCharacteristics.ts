@@ -13,6 +13,12 @@ export const bjtOutputCharacteristicsTemplate: CircuitTemplate = {
     { id: 'Va', type: 'parameter', label: 'V_A', unit: 'V', value: 100, min: 50, max: 500, step: 10 },
   ],
   analysis: { dc_bias: true, small_signal: false, frequency_response: false },
+  insights: [
+    { paramId: 'beta', direction: 'increase', messages: ["Increases the DC current gain of the transistor.","For a given base current, collector current (Ic) increases, pushing the Q-point higher.","Increases AC input impedance (Zin) and may slightly increase voltage gain."] },
+    { paramId: 'beta', direction: 'decrease', messages: ["Decreases the DC current gain of the transistor.","Collector current (Ic) drops, pulling the Q-point lower and potentially towards cutoff.","Decreases AC input impedance (Zin)."] },
+    { paramId: 'Va', direction: 'increase', messages: ["Increasing VA alters the circuit parameters based on its specific role."] },
+    { paramId: 'Va', direction: 'decrease', messages: ["Decreasing VA alters the circuit parameters based on its specific role."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));

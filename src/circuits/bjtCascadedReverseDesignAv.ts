@@ -18,7 +18,7 @@ export const bjtCascadedReverseDesignAvTemplate: CircuitTemplate = {
         { id: 'Vi', type: 'voltage_source', label: 'V_i (Peak)', unit: 'mV', value: 0.5, min: 0.01, max: 10, step: 0.01 },
         { id: 'freq', type: 'parameter', label: 'Frequency', unit: 'kHz', value: 1, min: 0.1, max: 100, step: 0.1 }
     ],
-    analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
+  analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
     configExplanation: [
         {
             title: 'The Inter-Stage Loading Challenge',
@@ -33,6 +33,22 @@ export const bjtCascadedReverseDesignAvTemplate: CircuitTemplate = {
             content: 'There is a mathematical limit to how much gain two stages can provide. If $R_C$ were infinitely large, the maximum possible gain is limited purely by the parasitic loads: $A_{v(max)} = (Z_{i2}/r_e) \\cdot (R_L/r_e)$. If a user requests a target greater than this absolute limit, the quadratic solver yields imaginary roots. The solver will detect this and automatically clamp the target to a solvable limit.'
         }
     ],
+  insights: [
+    { paramId: 'AvT_target', direction: 'increase', messages: ["Increasing AVT_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'AvT_target', direction: 'decrease', messages: ["Decreasing AVT_TARGET alters the circuit parameters based on its specific role."] },
+    { paramId: 'ICQ', direction: 'increase', messages: ["Increasing ICQ alters the circuit parameters based on its specific role."] },
+    { paramId: 'ICQ', direction: 'decrease', messages: ["Decreasing ICQ alters the circuit parameters based on its specific role."] },
+    { paramId: 'RB', direction: 'increase', messages: ["Increases the resistance in the base biasing network (RB).","Decreases the base current (Ib), shifting the Q-point closer to cutoff.","Collector current (Ic) drops, causing quiescent Vce to increase."] },
+    { paramId: 'RB', direction: 'decrease', messages: ["Decreases the resistance in the base biasing network (RB).","Increases the base current (Ib), shifting the Q-point closer to saturation.","Collector current (Ic) rises, causing quiescent Vce to decrease."] },
+    { paramId: 'RL', direction: 'increase', messages: ["Reduces the loading effect on the amplifier output.","Increases the effective AC voltage gain closer to the unloaded or open-circuit gain.","Allows for a larger output voltage swing without clipping."] },
+    { paramId: 'RL', direction: 'decrease', messages: ["Increases the loading effect on the amplifier output.","Decreases the effective AC voltage gain as more signal is dropped across the internal output impedance.","May cause premature signal clipping or distortion if the load draws too much current."] },
+    { paramId: 'beta', direction: 'increase', messages: ["Increases the DC current gain of the transistor.","For a given base current, collector current (Ic) increases, pushing the Q-point higher.","Increases AC input impedance (Zin) and may slightly increase voltage gain."] },
+    { paramId: 'beta', direction: 'decrease', messages: ["Decreases the DC current gain of the transistor.","Collector current (Ic) drops, pulling the Q-point lower and potentially towards cutoff.","Decreases AC input impedance (Zin)."] },
+    { paramId: 'Vi', direction: 'increase', messages: ["Increases the amplitude of the input AC signal.","Results in a larger output voltage swing.","If increased beyond the linear region (headroom), the output waveform will experience clipping distortion."] },
+    { paramId: 'Vi', direction: 'decrease', messages: ["Decreases the amplitude of the input AC signal.","Results in a smaller output voltage swing.","Maintains the transistor firmly within its linear active region."] },
+    { paramId: 'freq', direction: 'increase', messages: ["Increases the operating frequency of the AC signal.","Capacitors act more like short circuits, which is ideal for mid-band operation.","If increased too much, parasitic capacitances (not modeled here) would start to reduce gain."] },
+    { paramId: 'freq', direction: 'decrease', messages: ["Decreases the operating frequency of the AC signal.","Coupling and bypass capacitors present higher reactance.","If decreased below the lower cutoff frequency, the output signal will be heavily attenuated."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
@@ -188,7 +204,6 @@ export const bjtCascadedReverseDesignAvSolver: SolverFn = (params, options) => {
         transient: [],
         xy_plots,
         derivation,
-        insights: [], 
         // operating_point is loosely defined here since user supplied ICQ directly
         operating_point: { Vce: 0, Ic: fmt(ICQ * 1e3) },
     };

@@ -14,6 +14,14 @@ export const diodeCharacteristicsTemplate: CircuitTemplate = {
     { id: 'Vbr', type: 'parameter', label: 'V_{br}', unit: 'V', value: 50, min: 5, max: 100, step: 1 },
   ],
   analysis: { dc_bias: false, small_signal: false, frequency_response: false, custom_plots: true },
+  insights: [
+    { paramId: 'Is', direction: 'increase', messages: ["Increasing IS alters the circuit parameters based on its specific role."] },
+    { paramId: 'Is', direction: 'decrease', messages: ["Decreasing IS alters the circuit parameters based on its specific role."] },
+    { paramId: 'n', direction: 'increase', messages: ["Increasing N alters the circuit parameters based on its specific role."] },
+    { paramId: 'n', direction: 'decrease', messages: ["Decreasing N alters the circuit parameters based on its specific role."] },
+    { paramId: 'Vbr', direction: 'increase', messages: ["Increasing VBR alters the circuit parameters based on its specific role."] },
+    { paramId: 'Vbr', direction: 'decrease', messages: ["Decreasing VBR alters the circuit parameters based on its specific role."] }
+  ]
 };
 
 const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
