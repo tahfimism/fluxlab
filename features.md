@@ -70,7 +70,7 @@ The core concept is "Unidirectional Data Flow for Circuit State." A defined circ
 *   **Description:** The interface for users to manipulate the physical properties of the simulated circuit.
 *   **User Interaction:**
     *   **Sliders:** Drag to change values linearly within a defined min/max range.
-    *   **Numeric Inputs:** Type exact values.
+    *   **Numeric Inputs:** Type exact values. Input commits on blurring the field or pressing the `Enter` key, effectively clamping invalid inputs to allowed parameter boundaries.
     *   **Toggle Switches:** Enable or disable optional components (e.g., bypass capacitors).
 *   **Functional Behavior:** Updates the `params` or `options` state in the `useCircuitSolver` hook. The UI highlights the most recently changed parameter.
 *   **UI Elements Involved:** `Slider`, `Input`, `Switch`, `Label` components grouped in a `ScrollArea`.
@@ -97,8 +97,8 @@ The core concept is "Unidirectional Data Flow for Circuit State." A defined circ
 *   **User Interaction:**
     *   Click "Advanced" to open the analysis modal.
     *   Switch between "Sweep Analysis" and "Tolerance (Monte Carlo)" tabs.
-    *   Select parameters, ranges, and iterations, then click Run.
-*   **Functional Behavior:** Iteratively executes the solver and collects metrics to build either a line curve (Sweep) or a histogram distribution (Monte Carlo).
+    *   Select any circuit parameter (including components or intrinsic properties like Beta), ranges, and iterations, then click Run.
+*   **Functional Behavior:** Iteratively executes the solver and collects metrics to build either a line curve (Sweep) or a histogram distribution (Monte Carlo). It includes fail-safes for non-varying distributions (displays a zero-variance warning instead of rendering broken histograms) and handles errors elegantly with fallbacks.
 *   **UI Elements Involved:** `Dialog`, `Tabs`, `Select`, `Input`, Plotly charts.
 *   **Data Flow:** User configures advanced analysis -> Loop executes Solver N times -> Aggregate results -> Render Plotly curve/histogram.
 
@@ -123,7 +123,7 @@ The core concept is "Unidirectional Data Flow for Circuit State." A defined circ
 *   **Viewport Sizing:** Uses `absolute inset-0` within tabs to ensure scrollable content fits within the screen height without pushing the main layout out of bounds.
 
 ### Results & Guide Drawers
-*   **Results Summary:** An expandable drawer (`Collapsible`) pinned to the bottom of the Left Pane to show quick numeric outputs without needing to look at the full derivation.
+*   **Results Summary:** An expandable drawer (`Collapsible`) pinned to the bottom of the Left Pane to show quick numeric outputs without needing to look at the full derivation. Conditionally renders content for DC and AC bias depending on analysis flags or presence of populated metrics (e.g., frequency response results for filters).
 *   **Configuration Guide:** An expandable accordion at the top of the Left Pane showing Markdown-based context about the circuit.
 
 ---

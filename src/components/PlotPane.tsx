@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -135,18 +136,25 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
   };
 
   return (
+    <TooltipProvider>
     <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground font-mono text-xs">Loading charts...</div>}>
       <div className="flex flex-col gap-2 h-full overflow-y-auto p-2">
         {/* Bode Magnitude */}
         {deferredFreqResponse.length > 0 && (
           <div className="border border-border rounded-sm relative group">
-            <button
-              onClick={() => setExpandedPlot({ title: 'Bode — Magnitude', data: bodeMagData, layout: bodeMagLayout })}
-              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-              title="Enlarge plot"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setExpandedPlot({ title: 'Bode — Magnitude', data: bodeMagData, layout: bodeMagLayout })}
+                  className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Enlarge plot</p>
+              </TooltipContent>
+            </Tooltip>
             <Plot
               data={bodeMagData}
               layout={bodeMagLayout}
@@ -159,13 +167,19 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         {/* Bode Phase */}
         {deferredFreqResponse.length > 0 && (
           <div className="border border-border rounded-sm relative group">
-            <button
-              onClick={() => setExpandedPlot({ title: 'Bode — Phase', data: bodePhaseData, layout: bodePhaseLayout })}
-              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-              title="Enlarge plot"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setExpandedPlot({ title: 'Bode — Phase', data: bodePhaseData, layout: bodePhaseLayout })}
+                  className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Enlarge plot</p>
+              </TooltipContent>
+            </Tooltip>
             <Plot
               data={bodePhaseData}
               layout={bodePhaseLayout}
@@ -178,13 +192,19 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         {/* Ic-Vce Curves */}
         {showIcVce && deferredIcVceCurves.length > 0 && (
           <div className="border border-border rounded-sm relative group">
-            <button
-              onClick={() => setExpandedPlot({ title: 'Ic vs Vce', data: icVceData, layout: icVceLayout })}
-              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-              title="Enlarge plot"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setExpandedPlot({ title: 'Ic vs Vce', data: icVceData, layout: icVceLayout })}
+                  className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Enlarge plot</p>
+              </TooltipContent>
+            </Tooltip>
             <Plot
               data={icVceData}
               layout={icVceLayout}
@@ -215,13 +235,19 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
           };
           return (
             <div key={plot.id} className="border border-border rounded-sm relative group">
-              <button
-                onClick={() => setExpandedPlot({ title: plot.title, data: customData, layout: customLayout })}
-                className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                title="Enlarge plot"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setExpandedPlot({ title: plot.title, data: customData, layout: customLayout })}
+                    className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Enlarge plot</p>
+                </TooltipContent>
+              </Tooltip>
               <Plot
                 data={customData}
                 layout={customLayout}
@@ -235,13 +261,19 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         {/* Transient */}
         {deferredTransient.length > 0 && (
           <div className="border border-border rounded-sm relative group">
-            <button
-              onClick={() => setExpandedPlot({ title: 'Transient Response', data: transientData, layout: transientLayout })}
-              className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
-              title="Enlarge plot"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => setExpandedPlot({ title: 'Transient Response', data: transientData, layout: transientLayout })}
+                  className="absolute top-2 right-2 p-1.5 bg-background/80 hover:bg-muted border border-border rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Enlarge plot</p>
+              </TooltipContent>
+            </Tooltip>
             <Plot
               data={transientData}
               layout={transientLayout}
@@ -347,5 +379,6 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
         </DialogContent>
       </Dialog>
     </Suspense>
+    </TooltipProvider>
   );
 }

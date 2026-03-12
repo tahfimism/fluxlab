@@ -39,10 +39,14 @@ function ResultBlock({ title, data }: { title: string; data: Record<string, numb
 }
 
 export function ResultsSummary({ dcBias, smallSignal, showDC, showAC }: ResultsSummaryProps) {
+  // Always show Results Block if data exists, even if flags are false (e.g. for RC low pass filters)
+  const hasDC = Object.keys(dcBias || {}).length > 0;
+  const hasAC = Object.keys(smallSignal || {}).length > 0;
+
   return (
     <div className="border border-border rounded-sm p-2 bg-card">
-      {showDC && <ResultBlock title="DC Bias" data={dcBias} />}
-      {showAC && <ResultBlock title="Small Signal" data={smallSignal} />}
+      {(showDC || hasDC) && <ResultBlock title="Operating Point / DC Bias" data={dcBias} />}
+      {(showAC || hasAC) && <ResultBlock title="Small Signal / AC" data={smallSignal} />}
     </div>
   );
 }
