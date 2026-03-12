@@ -61,7 +61,7 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
         </div>
       </AppCard>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {components.map(comp => {
           const isOptional = comp.optional;
           const isEnabled = !isOptional || options[comp.id] !== false;
@@ -71,7 +71,7 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
           return (
             <AppCard
               key={comp.id}
-              className={`p-2 transition-colors ${
+              className={`px-2 py-1.5 transition-colors ${
                 isActive ? 'border-primary/50 bg-primary/5 shadow-sm' : 'border-border/40 bg-card hover:border-border'
               } ${!isEnabled ? 'opacity-50 grayscale-[0.5]' : ''}`}
             >

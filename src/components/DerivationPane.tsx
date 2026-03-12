@@ -51,11 +51,6 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, circuit
         </h2>
       </div>
 
-      {circuitId && (
-        <div className="mb-8 rounded-lg flex items-center justify-center bg-[#0A0A0B] h-[200px] border border-border overflow-hidden opacity-90 pointer-events-none">
-          <InteractiveSchematic circuitId={circuitId} params={params || {}} activeComponent={null} />
-        </div>
-      )}
 
       <div className="space-y-8">
         {steps.map((step, i) => (

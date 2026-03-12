@@ -92,34 +92,38 @@ function RightPane({ output, template, params, activeComponent, hideHeader, show
   return (
     <div className="h-full flex flex-col overflow-hidden bg-background">
       {!hideHeader && (
-        <div className="px-3 py-1.5 bg-muted/20 border-b border-border shrink-0">
+        <div className="px-3 py-1.5 bg-muted/20 border-b border-border shrink-0 z-10">
           <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
             Graphs
           </span>
         </div>
       )}
 
-      {showDiagram && (
-        <div className="shrink-0 p-4 border-b border-border bg-surface">
-          <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2 block">
-            Interactive Circuit Diagram
-          </span>
-          <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] h-[280px] border border-border overflow-hidden shadow-sm">
-            <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
+      <div className="flex-1 overflow-y-auto">
+        <div className="flex flex-col min-h-full">
+          {showDiagram && (
+            <div className="shrink-0 p-4 border-b border-border bg-surface">
+              <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest mb-2 block">
+                Interactive Circuit Diagram
+              </span>
+              <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] h-[280px] border border-border overflow-hidden shadow-sm">
+                <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
+              </div>
+            </div>
+          )}
+
+          <div className="flex-1 shrink-0 h-[600px]">
+            <PlotPane
+              frequencyResponse={output.frequency_response}
+              icVceCurves={output.ic_vce_curves}
+              transient={output.transient}
+              xyPlots={output.xy_plots}
+              operatingPoint={output.operating_point}
+              showIcVce={template.analysis.dc_bias}
+              showCustomPlots={template.analysis.custom_plots}
+            />
           </div>
         </div>
-      )}
-
-      <div className="flex-1 overflow-hidden">
-        <PlotPane
-          frequencyResponse={output.frequency_response}
-          icVceCurves={output.ic_vce_curves}
-          transient={output.transient}
-          xyPlots={output.xy_plots}
-          operatingPoint={output.operating_point}
-          showIcVce={template.analysis.dc_bias}
-          showCustomPlots={template.analysis.custom_plots}
-        />
       </div>
     </div>
   );
@@ -273,7 +277,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             </Button>
           )}
           <Link to="/" className="text-primary font-mono font-bold text-[11px] tracking-wide hidden sm:inline hover:text-primary/80 transition-colors flex items-center gap-1">
-            <ArrowLeft className="w-3 h-3" /> FLUXLAB
+            FLUXLAB
           </Link>
           <div className="h-4 w-px bg-border hidden sm:block" />
           <div className="w-[180px] sm:w-[220px] md:w-auto">
