@@ -7,6 +7,7 @@ import { Maximize2, Activity } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FrequencyPoint, IcVcePoint, TransientPoint, XYPlot } from '@/types/circuit';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Dynamic import of Plotly
 const Plot = lazy(() => import('react-plotly.js'));
@@ -45,6 +46,8 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
 
   const [expandedPlot, setExpandedPlot] = useState<{ title: string, data: any[], layout: any } | null>(null);
   const [oscilloscopeMode, setOscilloscopeMode] = useState(false);
+  const [timePerDiv, setTimePerDiv] = useState(1); // Default 1ms/div
+  const [voltsPerDiv, setVoltsPerDiv] = useState(100); // Default 100mV/div
 
   const bodeData = useMemo(() => {
     const freqs = deferredFreqResponse.map(p => p.frequency);
@@ -257,15 +260,53 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                 {expandedPlot?.title}
               </DialogTitle>
               {expandedPlot?.title === 'Transient Response' && (
-                <Button
-                  variant={oscilloscopeMode ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setOscilloscopeMode(!oscilloscopeMode)}
-                  className="h-7 text-[10px] font-mono gap-1"
-                >
-                  <Activity className="w-3.5 h-3.5" />
-                  Oscilloscope Mode
-                </Button>
+                <div className="flex items-center gap-4">
+                  {oscilloscopeMode && (
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-muted-foreground">TIME/DIV</span>
+                        <Select value={timePerDiv.toString()} onValueChange={(v) => setTimePerDiv(Number(v))}>
+                          <SelectTrigger className="h-7 w-[80px] text-[10px] font-mono">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="0.1">100µs</SelectItem>
+                            <SelectItem value="0.5">500µs</SelectItem>
+                            <SelectItem value="1">1ms</SelectItem>
+                            <SelectItem value="2">2ms</SelectItem>
+                            <SelectItem value="5">5ms</SelectItem>
+                            <SelectItem value="10">10ms</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-muted-foreground">VOLTS/DIV</span>
+                        <Select value={voltsPerDiv.toString()} onValueChange={(v) => setVoltsPerDiv(Number(v))}>
+                          <SelectTrigger className="h-7 w-[80px] text-[10px] font-mono">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="10">10mV</SelectItem>
+                            <SelectItem value="50">50mV</SelectItem>
+                            <SelectItem value="100">100mV</SelectItem>
+                            <SelectItem value="200">200mV</SelectItem>
+                            <SelectItem value="500">500mV</SelectItem>
+                            <SelectItem value="1000">1V</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  )}
+                  <Button
+                    variant={oscilloscopeMode ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setOscilloscopeMode(!oscilloscopeMode)}
+                    className="h-7 text-[10px] font-mono gap-1"
+                  >
+                    <Activity className="w-3.5 h-3.5" />
+                    Oscilloscope Mode
+                  </Button>
+                </div>
               )}
             </div>
           </DialogHeader>
@@ -282,17 +323,22 @@ export function PlotPane({ frequencyResponse, icVceCurves, transient, xyPlots, o
                   xaxis: {
                     ...expandedPlot.layout.xaxis,
                     gridcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#003300' : expandedPlot.layout.xaxis?.gridcolor,
+                    ...(oscilloscopeMode && expandedPlot.title === 'Transient Response' ? {
+                      dtick: timePerDiv,
+                    } : {})
                   },
                   yaxis: {
                     ...expandedPlot.layout.yaxis,
                     gridcolor: oscilloscopeMode && expandedPlot.title === 'Transient Response' ? '#003300' : expandedPlot.layout.yaxis?.gridcolor,
+                    ...(oscilloscopeMode && expandedPlot.title === 'Transient Response' ? {
+                      dtick: voltsPerDiv,
+                    } : {})
                   }
                 }}
                 useResizeHandler={true}
                 config={{
                   ...plotConfig,
-                  displayModeBar: oscilloscopeMode && expandedPlot.title === 'Transient Response',
-                  modeBarButtonsToAdd: (oscilloscopeMode && expandedPlot.title === 'Transient Response') ? ['drawline', 'drawrect', 'eraseshape'] as any : [],
+                  displayModeBar: false,
                 }}
                 style={{ width: '100%', height: '100%' }}
               />
