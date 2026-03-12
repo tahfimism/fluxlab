@@ -91,6 +91,14 @@ input[type="range"]:active {
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
+}
+
+/* Make KaTeX block elements strictly handle their own overflow on mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }
 ::-webkit-scrollbar-track {
   background: hsl(240, 7%, 4%);
