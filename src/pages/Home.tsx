@@ -41,7 +41,7 @@ export default function Home() {
                         </CardHeader>
                         <CardContent>
                           <p className="text-sm text-muted-foreground">
-                            Explore interactive derivations, parameters, and plots for this circuit.
+                            {circuit.description}
                           </p>
                         </CardContent>
                       </Card>

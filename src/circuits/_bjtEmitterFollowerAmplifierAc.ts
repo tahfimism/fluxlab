@@ -1,0 +1,187 @@
+/**
+ * BJT Emitter-Follower (Common-Collector) Amplifier (AC)
+ * Chapter 5: BJT AC Analysis
+ */
+import { CircuitTemplate, SolverFn, DerivationStep, XYPlot } from '@/types/circuit';
+
+export const bjtEmitterFollowerAmplifierAcTemplate: CircuitTemplate = {
+    circuit_id: 'bjt_emitter_follower_amplifier_ac',
+    name: 'Emitter-Follower Amplifier (AC)',
+    category: 'ac_analysis',
+    description: 'An AC amplifier where the output is taken from the emitter, providing high input impedance, low output impedance, and a voltage gain of approximately 1 with no phase shift.',
+    components: [
+        { id: 'VCC', type: 'voltage_source', label: 'V_{CC}', unit: 'V', value: 12, min: 1, max: 30, step: 0.1 },
+        { id: 'RB', type: 'resistor', label: 'R_B', unit: 'kΩ', value: 220, min: 10, max: 2000, step: 1 },
+        { id: 'RE', type: 'resistor', label: 'R_E', unit: 'kΩ', value: 3.3, min: 0.1, max: 20, step: 0.1 },
+        { id: 'beta', type: 'parameter', label: 'β', unit: '', value: 100, min: 10, max: 300, step: 1 },
+        { id: 'VBE', type: 'parameter', label: 'V_{BE}', unit: 'V', value: 0.7, min: 0.3, max: 1.2, step: 0.1 },
+        { id: 'Vi', type: 'voltage_source', label: 'V_i (Peak)', unit: 'mV', value: 10, min: 1, max: 500, step: 1 },
+        { id: 'freq', type: 'parameter', label: 'Frequency', unit: 'kHz', value: 1, min: 0.1, max: 100, step: 0.1 }
+    ],
+    analysis: { dc_bias: true, small_signal: true, frequency_response: false, custom_plots: true },
+    configExplanation: [
+        {
+            title: 'Configuration Characteristics',
+            content: 'The Emitter-Follower (also known as the Common-Collector) configuration injects the AC signal into the base and extracts the output from the emitter. The collector is tied directly to the DC supply, which becomes AC ground. This circuit is famous for having a voltage gain ($A_v$) of just slightly less than 1, meaning the output voltage "follows" the input voltage exactly in both magnitude and phase [2, 9].'
+        },
+        {
+            title: 'AC Equivalent Circuit Rules',
+            content: '1. **DC Sources Shorted:** The $V_{CC}$ supply is shorted to AC ground, connecting the collector terminal directly to ground.\n2. **Capacitors Shorted:** Input and output coupling capacitors are treated as short circuits.\n3. **Output Location:** The output is measured across the emitter resistor $R_E$. Because the collector is grounded, the standard $r_o$ parameter of the transistor sits in parallel with $R_E$, though it is often large enough to be ignored [9].'
+        },
+        {
+            title: 'Advantages & Disadvantages',
+            content: '**Advantages:** This configuration excels at impedance matching. It features a very high input impedance ($Z_i$) and a very low output impedance ($Z_o$). It is frequently used as a buffer stage between a high-impedance source and a low-impedance load to prevent the signal from dropping out.\n\n**Disadvantages:** It cannot amplify voltage. If a system requires voltage amplification, a Common-Emitter stage must precede the Emitter-Follower.'
+        }
+    ],
+};
+
+const fmt = (v: number, d = 4) => Number(v.toPrecision(d));
+const fmtE = (v: number) => v.toExponential(3);
+
+export const bjtEmitterFollowerAmplifierAcSolver: SolverFn = (params, options) => {
+    const VCC = params.VCC;
+    const RB = params.RB * 1e3; // kΩ → Ω
+    const RE = params.RE * 1e3;
+    const beta = params.beta;
+    const VBE = params.VBE;
+    const Vi_peak = params.Vi / 1000; // mV → V
+    const freq = params.freq * 1e3;   // kHz → Hz
+
+    // === DC BIAS ===
+    const Ib = (VCC - VBE) / (RB + (beta + 1) * RE);
+    const Ie = (beta + 1) * Ib;
+    const Ic = beta * Ib;
+
+    const Ve = Ie * RE;
+    const Vc = VCC; // Collector is tied to VCC
+    const Vce = Vc - Ve;
+
+    // === AC SMALL SIGNAL PARAMETERS ===
+    const re = 0.026 / Ie; // 26mV / Ie
+
+    // Transistor Input Impedance from base: Zb = beta*re + (beta+1)*RE ≈ beta(re + RE)
+    const Zb = beta * re + (beta + 1) * RE;
+
+    // Total Input Impedance: RB || Zb
+    const Zi = (RB * Zb) / (RB + Zb);
+
+    // Output Impedance: re || RE (assuming ro is infinitely large)
+    const Zo = (re * RE) / (re + RE);
+
+    // Voltage Gain: Av = RE / (re + RE)
+    const Av = RE / (re + RE);
+
+    // Current Gain: Ai = -Av * (Zi / RE) (Textbook magnitude definition)
+    const Ai = Av * (Zi / RE);
+
+    const Vo_peak = Av * Vi_peak;
+
+    // === DERIVATION STEPS ===
+    const derivation: DerivationStep[] = [
+        {
+            label: 'DC Emitter Current ($I_E$)',
+            latex: 'I_E = (\\beta + 1) \\frac{V_{CC} - V_{BE}}{R_B + (\\beta + 1)R_E}',
+            substituted: `I_E = (${beta} + 1) \\frac{${VCC} - ${VBE}}{${params.RB}\\text{k} + (${beta} + 1)${params.RE}\\text{k}}`,
+            result: `I_E = ${fmt(Ie * 1e3)} \\text{ mA}`,
+            description: 'First, we establish the DC operating point. The emitter resistor reflects back into the base circuit scaled by $(\\beta + 1)$, heavily dictating the DC base current [9].'
+        },
+        {
+            label: 'Dynamic Emitter Resistance ($r_e$)',
+            latex: 'r_e = \\frac{26 \\text{ mV}}{I_E}',
+            substituted: `r_e = \\frac{26 \\text{ mV}}{${fmt(Ie * 1e3)} \\text{ mA}}`,
+            result: `r_e = ${fmt(re)} \\,\\Omega`,
+            description: 'We calculate the internal AC resistance of the forward-biased base-emitter junction. Because this circuit uses negative feedback through $R_E$, $r_e$ will end up being very small compared to the external circuitry [9].'
+        },
+        {
+            label: 'Transistor Input Impedance ($Z_b$)',
+            latex: 'Z_b = \\beta r_e + (\\beta + 1)R_E',
+            substituted: `Z_b = ${beta}(${fmt(re)}) + (${beta} + 1)(${params.RE}\\text{k})`,
+            result: `Z_b = ${fmt(Zb / 1e3)} \\text{ k}\\Omega`,
+            description: 'Looking directly into the base, the input signal sees the tiny $r_e$ resistance in series with the much larger $R_E$ resistance. Both are multiplied by the transistor\'s current gain, resulting in an exceptionally high input impedance [2].'
+        },
+        {
+            label: 'Total Input Impedance ($Z_i$)',
+            latex: 'Z_i = R_B || Z_b',
+            substituted: `Z_i = ${params.RB}\\text{k} || ${fmt(Zb / 1e3)}\\text{k}`,
+            result: `Z_i = ${fmt(Zi / 1e3)} \\text{ k}\\Omega`,
+            description: 'The overall input impedance $Z_i$ must account for the biasing resistor $R_B$. Because $Z_b$ is so large, $R_B$ often dictates the maximum possible input impedance of the final amplifier [2].'
+        },
+        {
+            label: 'Output Impedance ($Z_o$)',
+            latex: 'Z_o = r_e || R_E \\approx r_e',
+            substituted: `Z_o = ${fmt(re)}\\,\\Omega || ${params.RE}\\text{k}\\Omega`,
+            result: `Z_o = ${fmt(Zo)} \\,\\Omega`,
+            description: 'Looking back into the emitter terminal from the load, the output impedance is essentially the small internal $r_e$ in parallel with $R_E$. This extremely low output impedance is what makes the circuit a great buffer [2].'
+        },
+        {
+            label: 'Voltage Gain ($A_v$)',
+            latex: 'A_v = \\frac{R_E}{R_E + r_e}',
+            substituted: `A_v = \\frac{${params.RE}\\text{k}}{${params.RE}\\text{k} + ${fmt(re)}}`,
+            result: `A_v = ${fmt(Av)}`,
+            description: 'Notice that there is no negative sign! The output voltage is perfectly in phase with the input voltage. Because $R_E \\gg r_e$, the fraction evaluates to just slightly less than 1 (unity gain) [9].'
+        }
+    ];
+
+    // === AC WAVEFORM PLOT ===
+    const period = 1 / freq;
+    const t_max = 2 * period;
+    const num_points = 100;
+
+    const timePoints: number[] = [];
+    const viPoints: number[] = [];
+    const voPoints: number[] = [];
+
+    for (let i = 0; i <= num_points; i++) {
+        const t = (i / num_points) * t_max;
+        timePoints.push(t);
+
+        const vi_t = Vi_peak * Math.sin(2 * Math.PI * freq * t);
+        // Note: No negative sign, Av is positive. They are in phase.
+        const vo_t = Av * Vi_peak * Math.sin(2 * Math.PI * freq * t);
+
+        viPoints.push(vi_t * 1000);
+        voPoints.push(vo_t * 1000);
+    }
+
+    const xy_plots: XYPlot[] = [
+        {
+            id: "ac_waveforms_ef",
+            title: "Oscilloscope: In-Phase Buffer Waveforms",
+            xLabel: "Time (ms)",
+            yLabel: "Voltage (mV)",
+            data: [
+                {
+                    name: "Input (V_i)",
+                    points: timePoints.map((t, i) => ({ x: t * 1000, y: viPoints[i] }))
+                },
+                {
+                    name: "Output (V_o)",
+                    points: timePoints.map((t, i) => ({ x: t * 1000, y: voPoints[i] }))
+                }
+            ]
+        }
+    ];
+
+    return {
+        dc_bias: {
+            Ib: fmt(Ib * 1e6),
+            Ic: fmt(Ic * 1e3),
+            Ie: fmt(Ie * 1e3),
+            Vce: fmt(Vce),
+        },
+        small_signal: {
+            re: fmt(re),
+            Zb: fmt(Zb),
+            Zi: fmt(Zi),
+            Zo: fmt(Zo),
+            Av: fmt(Av),
+            Ai: fmt(Ai)
+        },
+        frequency_response: [],
+        ic_vce_curves: [],
+        transient: [],
+        xy_plots,
+        derivation,
+        operating_point: { Vce: fmt(Vce), Ic: fmt(Ic * 1e3) },
+    };
+};

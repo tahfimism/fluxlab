@@ -32,4 +32,5 @@ export const circuitList = Object.values(circuits).map(c => ({
   id: c.template.circuit_id,
   name: c.template.name,
   category: c.template.category,
+  description: c.template.description,
 }));

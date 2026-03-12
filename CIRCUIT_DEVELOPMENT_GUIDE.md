@@ -333,43 +333,6 @@ Each step in the `derivation` array MUST use this exact shape:
 
 ---
 
-## 7. Registration in index.ts
-
-After creating your circuit file, you MUST register it in `src/circuits/index.ts`. Follow this exact pattern:
-
-### Step 1: Add import
-```typescript
-// At the top of index.ts, add your import:
-import { myCircuitTemplate, myCircuitSolver } from './myCircuitFile';
-```
-
-### Step 2: Add to circuits record
-```typescript
-// Inside the `circuits` object, add an entry:
-// ⚠️ The key MUST be a plain string — NOT a computed expression
-export const circuits: Record<string, CircuitEntry> = {
-  // ... existing entries ...
-  my_circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver },
-  //  ↑ This string should match circuit_id in your template
-};
-```
-
-### ⚠️ WRONG (will cause syntax errors):
-```typescript
-// ❌ WRONG — cannot use dot notation as object key
-myCircuitTemplate.circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver }
-
-// ❌ WRONG — need square brackets for computed keys (but just use a string instead)
-[myCircuitTemplate.circuit_id]: { template: myCircuitTemplate, solver: myCircuitSolver }
-```
-
-### ✅ CORRECT:
-```typescript
-// ✅ CORRECT — plain string key matching circuit_id
-my_circuit_id: { template: myCircuitTemplate, solver: myCircuitSolver },
-```
-
----
 
 ## 8. Complete Copy-Paste Templates
 
