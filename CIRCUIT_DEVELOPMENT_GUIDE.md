@@ -26,7 +26,7 @@ These rules are **non-negotiable**. Breaking any of them WILL cause errors.
 | #  | Rule |
 |----|------|
 | 1  | **Import path is always `'@/types/circuit'`** — never `'./types'`, `'../types/circuit'`, or any relative path. |
-| 2  | **Import only what exists.** The valid imports are: `CircuitTemplate`, `SolverFn`, `DerivationStep`, `SolverOutput`, `FrequencyPoint`, `IcVcePoint`, `TransientPoint`, `XYPlot`, `XYPlotData`, `XYPoint`. Never import a type that does not exist in `src/types/circuit.ts`. |
+| 2  | **Import only what exists.** The valid imports are: `CircuitTemplate`, `SolverFn`, `DerivationStep`, `SolverOutput`, `FrequencyPoint`, `IcVcePoint`, `TransientPoint`, `XYPlot`, `XYPlotData`, `XYPoint`, `InsightRule`, `ConfigSection`. Never import a type that does not exist in `src/types/circuit.ts`. |
 | 3  | **Components use `value`, not `default`.** The field for the initial slider value is called `value`. |
 | 4  | **Components MUST include `type`.** Every `ComponentDef` requires a `type` field: `'resistor'`, `'capacitor'`, `'voltage_source'`, `'bjt'`, or `'parameter'`. |
 | 5  | **`configExplanation` is `ConfigSection[]`** — an array of `{ title: string, content: string }` objects. It is NOT an array of strings. |
@@ -77,6 +77,15 @@ interface ConfigSection {
 }
 ```
 
+### InsightRule
+```typescript
+interface InsightRule {
+  paramId: string;                   // The component ID this rule applies to
+  direction: 'increase' | 'decrease'; // Which direction triggers these messages
+  messages: string[];                // Bullet points explaining what happens and why
+}
+```
+
 ### CircuitTemplate
 ```typescript
 interface CircuitTemplate {
@@ -87,6 +96,7 @@ interface CircuitTemplate {
   components: ComponentDef[];        // Interactive parameters
   analysis: AnalysisFlags;           // Which UI panes to activate
   configExplanation?: ConfigSection[];  // ⚠️ Array of { title, content } objects — NOT string[]
+  insights?: InsightRule[];          // Optional parameter insight rules
 }
 ```
 
@@ -214,6 +224,19 @@ export const myCircuitTemplate: CircuitTemplate = {
     {
       title: 'Notes and Considerations',
       content: 'Important design notes, stability concerns, practical considerations.',
+    },
+  ],
+
+  // 8. INSIGHTS (optional) — dynamic bullet points when a user slides a parameter
+  insights: [
+    {
+      paramId: 'RB',                   // Must match an 'id' in components array
+      direction: 'increase',           // 'increase' or 'decrease'
+      messages: [                      // Array of plain strings
+        'Base current (Ib) decreases',
+        'Collector current (Ic) decreases proportionally',
+        'The operating point moves closer to cutoff',
+      ],
     },
   ],
 };
@@ -361,6 +384,13 @@ export const myCircuitTemplate: CircuitTemplate = {
   analysis: { dc_bias: true, small_signal: false, frequency_response: false },
   configExplanation: [
     { title: 'Configuration Description', content: 'Explanation text here.' },
+  ],
+  insights: [
+    {
+      paramId: 'RB',
+      direction: 'increase',
+      messages: ['Base current (Ib) decreases', 'Collector current (Ic) decreases'],
+    },
   ],
 };
 
@@ -613,6 +643,7 @@ Before submitting a new circuit, verify EVERY item:
 - [ ] Every component has a valid `type` field
 - [ ] `analysis` flags are set correctly for the circuit type
 - [ ] `configExplanation` (if present) is `ConfigSection[]` — array of `{ title, content }` objects
+- [ ] `insights` (if present) is `InsightRule[]` — matching paramId and direction with plain string messages
 - [ ] Solver is `export const xxxSolver: SolverFn = (params, options) => { ... }`
 - [ ] Solver returns ALL required fields: `dc_bias`, `small_signal`, `frequency_response`, `ic_vce_curves`, `transient`, `derivation`
 - [ ] Derivation steps use `{ label, latex, substituted?, result? }` shape
