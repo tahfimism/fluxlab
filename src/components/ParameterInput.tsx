@@ -76,8 +76,7 @@ export function ParameterInput({
           <span className="text-[10px] font-mono text-muted-foreground w-6">{unit}</span>
         </div>
       </div>
-      <div className="flex items-center gap-2 px-1">
-        <span className="text-[9px] text-muted-foreground/60 font-mono shrink-0 w-8 text-right">{formatEngineering(min)}{unit}</span>
+      <div className="flex items-center px-1">
         <div className="flex-1">
           <Slider
             value={[value]}
@@ -88,7 +87,6 @@ export function ParameterInput({
             className="py-1 cursor-grab active:cursor-grabbing"
           />
         </div>
-        <span className="text-[9px] text-muted-foreground/60 font-mono shrink-0 w-8">{formatEngineering(max)}{unit}</span>
       </div>
     </div>
   );
