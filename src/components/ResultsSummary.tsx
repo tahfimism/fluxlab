@@ -42,11 +42,11 @@ function ResultBlock({ title, data }: { title: string; data: Record<string, numb
   if (entries.length === 0) return null;
 
   return (
-    <div className="mb-6">
-      <h3 className="text-sm font-semibold text-primary/90 font-sans tracking-wide mb-3 uppercase">
+    <div className="mb-4">
+      <h3 className="text-[11px] font-semibold text-primary/80 font-mono tracking-widest mb-2 uppercase">
         {title}
       </h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-2">
         {entries.map(([key, val]) => (
           <MetricCard
             key={key}
@@ -67,11 +67,11 @@ export function ResultsSummary({ dcBias, smallSignal, showDC, showAC }: ResultsS
   const hasAC = Object.keys(smallSignal || {}).length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 px-2 py-1">
       {(showDC || hasDC) && <ResultBlock title="Operating Point" data={dcBias} />}
       {(showAC || hasAC) && <ResultBlock title="Analysis & Gain" data={smallSignal} />}
       {!hasDC && !hasAC && (
-        <div className="flex items-center justify-center h-[200px] text-muted-foreground font-sans">
+        <div className="flex items-center justify-center h-[100px] text-xs text-muted-foreground font-sans">
           No results available for this configuration.
         </div>
       )}

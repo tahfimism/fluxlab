@@ -1,15 +1,17 @@
 import * as React from 'react';
 import katex from 'katex';
 import { DerivationStep } from '@/types/circuit';
-import { ChevronDown, ChevronRight, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { InteractiveSchematic } from './InteractiveSchematic';
 
 interface DerivationPaneProps {
   steps: DerivationStep[];
   lastChanged: string | null;
   setActiveComponent?: (id: string | null) => void;
   isLearningMode?: boolean;
+  circuitId?: string;
+  params?: Record<string, number>;
 }
 
 function RenderLatex({ latex, className = '', onMouseOver, onMouseOut, highlight }: { latex: string; className?: string; onMouseOver?: (e: any) => void; onMouseOut?: () => void; highlight?: boolean }) {
@@ -26,7 +28,7 @@ function RenderLatex({ latex, className = '', onMouseOver, onMouseOut, highlight
   return <div className={cn("overflow-x-auto", className)} dangerouslySetInnerHTML={{ __html: html }} onMouseOver={onMouseOver} onMouseOut={onMouseOut} />;
 }
 
-export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearningMode = false }: DerivationPaneProps) {
+export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearningMode = false, circuitId, params }: DerivationPaneProps) {
   const handleMouseOver = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!setActiveComponent) return;
     const target = e.target as HTMLElement;
@@ -43,75 +45,71 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearn
   };
 
   return (
-    <div className="space-y-6 p-6 max-w-4xl mx-auto bg-background">
-      <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/50">
-        <h2 className="text-xl font-sans font-semibold text-foreground tracking-tight">
+    <div className="space-y-6 p-4 max-w-3xl mx-auto bg-background">
+      <div className="flex items-center justify-between mb-4 pb-2 border-b border-border/30">
+        <h2 className="text-base font-sans font-semibold text-foreground tracking-tight">
           Derivation Analysis
         </h2>
         {isLearningMode && (
-          <span className="flex items-center gap-1.5 text-xs font-mono text-primary bg-primary/10 px-2 py-1 rounded-md">
-            <Info className="w-3.5 h-3.5" /> Learning Mode Active
+          <span className="flex items-center gap-1.5 text-[10px] font-mono text-primary bg-primary/10 px-2 py-1 rounded-sm">
+            <Info className="w-3 h-3" /> Learning Mode Active
           </span>
         )}
       </div>
 
-      <div className="space-y-4">
+      {circuitId && (
+        <div className="mb-8 rounded-lg flex items-center justify-center bg-[#0A0A0B] h-[200px] border border-border overflow-hidden opacity-90 pointer-events-none">
+          <InteractiveSchematic circuitId={circuitId} params={params || {}} activeComponent={null} />
+        </div>
+      )}
+
+      <div className="space-y-8">
         {steps.map((step, i) => (
-          <Collapsible key={i} defaultOpen className="group border border-border/40 bg-card rounded-xl overflow-hidden shadow-sm">
-            <CollapsibleTrigger className="flex items-center justify-between w-full p-4 hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:bg-muted/50">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-muted text-xs font-mono font-bold text-foreground">
-                  {i + 1}
-                </span>
-                <span className="text-sm font-sans font-medium text-foreground tracking-wide">
-                  {step.label}
-                </span>
+          <div key={i} className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-mono font-bold text-muted-foreground/50">
+                {i + 1}.
+              </span>
+              <span className="text-sm font-sans font-medium text-foreground">
+                {step.label}
+              </span>
+            </div>
+
+            <div className="pl-6 space-y-3">
+              {/* Learning Mode Explanation */}
+              {isLearningMode && step.description && (
+                <p className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3">
+                  {step.description}
+                </p>
+              )}
+
+              {/* Mathematical Equation */}
+              <div className="overflow-x-auto flex py-1">
+                 <RenderLatex latex={step.latex} className="text-base w-max min-w-full" onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} />
               </div>
-              <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-data-[state=closed]:-rotate-90" />
-            </CollapsibleTrigger>
 
-            <CollapsibleContent className="px-4 pb-5 pt-1 space-y-4">
-              <div className="pl-9 space-y-5">
-
-                {/* Mathematical Equation */}
-                <div className="bg-background/50 rounded-lg p-4 border border-border/30 overflow-x-auto flex justify-center py-6">
-                   <RenderLatex latex={step.latex} className="text-lg w-max min-w-full" onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} />
+              {/* Substituted values */}
+              {step.substituted && (
+                <div className="overflow-x-auto flex py-1 text-muted-foreground/80">
+                  <RenderLatex
+                    latex={`\\textcolor{#d97706}{${step.substituted}}`}
+                    className="text-sm w-max min-w-full"
+                  />
                 </div>
+              )}
 
-                {/* Substituted values */}
-                {step.substituted && (
-                  <div className="bg-background/50 rounded-lg p-4 border border-border/30 overflow-x-auto flex justify-center py-4">
-                    <RenderLatex
-                      latex={`\\textcolor{#f59e0b}{${step.substituted}}`}
-                      className="text-base w-max min-w-full"
-                    />
-                  </div>
-                )}
-
-                {/* Learning Mode Explanation */}
-                {isLearningMode && step.description && (
-                  <div className="bg-primary/5 border-l-2 border-primary/50 p-3 rounded-r-md">
-                    <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                )}
-
-                {/* Final Result for this step */}
-                {step.result && (
-                  <div className="flex justify-end pt-2">
-                    <div className="bg-primary/10 border border-primary/20 px-6 py-3 rounded-lg shadow-sm">
-                      <RenderLatex
-                        latex={step.result}
-                        highlight={true}
-                        className="text-lg font-bold"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
+              {/* Final Result for this step */}
+              {step.result && (
+                <div className="flex mt-1">
+                  <RenderLatex
+                    latex={step.result}
+                    highlight={true}
+                    className="text-base font-medium py-1 px-3 border-l-2 border-primary/50 bg-primary/5 rounded-r-sm"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         ))}
       </div>
     </div>

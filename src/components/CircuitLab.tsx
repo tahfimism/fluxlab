@@ -109,7 +109,14 @@ function CenterPane({ output, params, lastChanged, template, activeComponent, se
             </div>
           </div>
         )}
-        <DerivationPane steps={output.derivation} lastChanged={lastChanged} setActiveComponent={setActiveComponent} isLearningMode={isLearningMode} />
+        <DerivationPane
+          steps={output.derivation}
+          lastChanged={lastChanged}
+          setActiveComponent={setActiveComponent}
+          isLearningMode={isLearningMode}
+          circuitId={hideCircuit ? template.circuit_id : undefined}
+          params={params}
+        />
       </ScrollArea>
     </div>
   );
@@ -214,26 +221,26 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
       <div className="flex-1 overflow-hidden bg-background">
         <Tabs defaultValue="derivation" className="w-full h-full flex flex-col">
           <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
+            <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+              Diagram
+            </TabsTrigger>
             <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
               Derivation
-            </TabsTrigger>
-            <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-              Circuit
             </TabsTrigger>
             <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
               Results
             </TabsTrigger>
           </TabsList>
           <div className="flex-1 overflow-hidden relative">
-            <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
-              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
-            </TabsContent>
             <TabsContent value="circuit" className="m-0 h-full absolute inset-0">
               <div className="h-full w-full flex items-center justify-center p-4 bg-surface">
                 <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] w-full h-full max-h-[600px] border border-border overflow-hidden shadow-sm">
                   <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
                 </div>
               </div>
+            </TabsContent>
+            <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
+              <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
             </TabsContent>
             <TabsContent value="results" className="m-0 h-full absolute inset-0 p-4 overflow-y-auto">
                <ResultsSummary
@@ -359,47 +366,61 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
             {isFocusMode ? (
                <ResizablePanel defaultSize={100}>
                  <ResizablePanelGroup direction={isMobile ? "vertical" : "horizontal"}>
-                   <ResizablePanel defaultSize={50} minSize={30}>
-                     <RightPane output={output} template={template} />
-                   </ResizablePanel>
-                   <ResizableHandle withHandle />
-                   <ResizablePanel defaultSize={50} minSize={30}>
-                     <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
-                   </ResizablePanel>
+                   {isMobile ? (
+                     <>
+                       <ResizablePanel defaultSize={40} minSize={30}>
+                         <RightPane output={output} template={template} hideHeader />
+                       </ResizablePanel>
+                       <ResizableHandle withHandle />
+                       <ResizablePanel defaultSize={60} minSize={30}>
+                         <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
+                       </ResizablePanel>
+                     </>
+                   ) : (
+                     <>
+                       <ResizablePanel defaultSize={60} minSize={30}>
+                         <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
+                       </ResizablePanel>
+                       <ResizableHandle withHandle />
+                       <ResizablePanel defaultSize={40} minSize={30}>
+                         <RightPane output={output} template={template} hideHeader />
+                       </ResizablePanel>
+                     </>
+                   )}
                  </ResizablePanelGroup>
                </ResizablePanel>
             ) : (
               <ResizablePanel defaultSize={75} minSize={50}>
                  {/* Main Workspace inside Right Panel to be implemented via Tabs */}
                  <div className="h-full w-full flex flex-col bg-background">
-                    <Tabs defaultValue="graphs" className="w-full h-full flex flex-col">
+                    <Tabs defaultValue="derivation" className="w-full h-full flex flex-col">
                       <TabsList className="w-full justify-start rounded-none border-b border-border bg-card/30 p-0 h-auto shrink-0">
-                        <TabsTrigger value="graphs" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Graphs
+                        <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+                          Diagram
                         </TabsTrigger>
                         <TabsTrigger value="derivation" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
                           Derivation
                         </TabsTrigger>
-                        <TabsTrigger value="circuit" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
-                          Circuit Diagram
+                        <TabsTrigger value="graphs" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
+                          Graphs
                         </TabsTrigger>
                         <TabsTrigger value="results" className="rounded-none text-[11px] font-mono data-[state=active]:border-b-2 data-[state=active]:border-primary px-4 py-2">
                           Results
                         </TabsTrigger>
                       </TabsList>
                       <div className="flex-1 overflow-hidden relative">
-                        <TabsContent value="graphs" className="m-0 h-full absolute inset-0">
-                          <RightPane output={output} template={template} hideHeader />
-                        </TabsContent>
-                        <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
-                          <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
-                        </TabsContent>
                         <TabsContent value="circuit" className="m-0 h-full absolute inset-0">
                           <div className="h-full w-full flex items-center justify-center p-4 bg-surface">
                             <div className="rounded-xl flex items-center justify-center bg-[#0A0A0B] w-full h-full max-h-[600px] border border-border overflow-hidden shadow-sm">
                               <InteractiveSchematic circuitId={template.circuit_id} params={params} activeComponent={activeComponent} />
                             </div>
                           </div>
+                        </TabsContent>
+                        <TabsContent value="derivation" className="m-0 h-full absolute inset-0">
+                          <CenterPane output={output} params={params} lastChanged={lastChanged} template={template} activeComponent={activeComponent} setActiveComponent={setActiveComponent} hideCircuit isLearningMode={isLearningMode} />
+                        </TabsContent>
+                        <TabsContent value="graphs" className="m-0 h-full absolute inset-0">
+                          <RightPane output={output} template={template} hideHeader />
                         </TabsContent>
                         <TabsContent value="results" className="m-0 h-full absolute inset-0 p-4 overflow-y-auto">
                            <ResultsSummary

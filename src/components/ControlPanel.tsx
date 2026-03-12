@@ -46,22 +46,22 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
   const selectedComp = components.find(c => c.id === selectedCompId);
 
   return (
-    <div className="space-y-4">
-      <AppCard className="p-3 bg-muted/10 border-border/40">
+    <div className="space-y-3">
+      <AppCard className="p-2 bg-muted/10 border-border/40">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-mono text-foreground cursor-pointer tracking-wide" htmlFor="e-series-toggle">
+          <Label className="text-[11px] font-mono text-foreground cursor-pointer tracking-wide" htmlFor="e-series-toggle">
             Use Standard E-Series Components
           </Label>
           <Switch
             id="e-series-toggle"
             checked={useESeries}
             onCheckedChange={onESeriesToggle}
-            className="scale-90 data-[state=checked]:bg-primary"
+            className="scale-75 data-[state=checked]:bg-primary"
           />
         </div>
       </AppCard>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {components.map(comp => {
           const isOptional = comp.optional;
           const isEnabled = !isOptional || options[comp.id] !== false;
@@ -71,11 +71,11 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
           return (
             <AppCard
               key={comp.id}
-              className={`p-3 transition-colors ${
+              className={`p-2 transition-colors ${
                 isActive ? 'border-primary/50 bg-primary/5 shadow-sm' : 'border-border/40 bg-card hover:border-border'
               } ${!isEnabled ? 'opacity-50 grayscale-[0.5]' : ''}`}
             >
-              <div className="flex flex-col gap-2 relative">
+              <div className="flex flex-col gap-1.5 relative">
                 {isOptional && (
                   <div className="absolute top-0 right-0 z-10">
                      <Switch
