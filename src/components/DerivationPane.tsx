@@ -9,7 +9,6 @@ interface DerivationPaneProps {
   steps: DerivationStep[];
   lastChanged: string | null;
   setActiveComponent?: (id: string | null) => void;
-  isLearningMode?: boolean;
   circuitId?: string;
   params?: Record<string, number>;
 }
@@ -28,7 +27,7 @@ function RenderLatex({ latex, className = '', onMouseOver, onMouseOut, highlight
   return <div className={cn("overflow-x-auto", className)} dangerouslySetInnerHTML={{ __html: html }} onMouseOver={onMouseOver} onMouseOut={onMouseOut} />;
 }
 
-export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearningMode = false, circuitId, params }: DerivationPaneProps) {
+export function DerivationPane({ steps, lastChanged, setActiveComponent, circuitId, params }: DerivationPaneProps) {
   const handleMouseOver = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!setActiveComponent) return;
     const target = e.target as HTMLElement;
@@ -50,11 +49,6 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearn
         <h2 className="text-base font-sans font-semibold text-foreground tracking-tight">
           Derivation Analysis
         </h2>
-        {isLearningMode && (
-          <span className="flex items-center gap-1.5 text-[10px] font-mono text-primary bg-primary/10 px-2 py-1 rounded-sm">
-            <Info className="w-3 h-3" /> Learning Mode Active
-          </span>
-        )}
       </div>
 
       {circuitId && (
@@ -75,10 +69,10 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearn
               </span>
             </div>
 
-            <div className="pl-6 space-y-3">
-              {/* Learning Mode Explanation */}
-              {isLearningMode && step.description && (
-                <p className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3">
+            <div className="pl-6 space-y-2">
+              {/* Explanation (Always Visible) */}
+              {step.description && (
+                <p className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3 mb-2">
                   {step.description}
                 </p>
               )}
@@ -101,11 +95,13 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, isLearn
               {/* Final Result for this step */}
               {step.result && (
                 <div className="flex mt-1">
-                  <RenderLatex
-                    latex={step.result}
-                    highlight={true}
-                    className="text-base font-medium py-1 px-3 border-l-2 border-primary/50 bg-primary/5 rounded-r-sm"
-                  />
+                  <div className="inline-block border-l-2 border-primary/50 bg-primary/5 rounded-r-sm w-fit">
+                    <RenderLatex
+                      latex={step.result}
+                      highlight={true}
+                      className="text-base font-medium py-1 px-3"
+                    />
+                  </div>
                 </div>
               )}
             </div>
