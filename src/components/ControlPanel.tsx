@@ -28,6 +28,67 @@ interface ControlPanelProps {
   onESeriesToggle: (enabled: boolean) => void;
 }
 
+function NumericInput({
+  compId,
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  onCommit,
+}: {
+  compId: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number | string;
+  disabled: boolean;
+  onCommit: (id: string, val: number) => void;
+}) {
+  const [localValue, setLocalValue] = React.useState<string>(value.toString());
+
+  React.useEffect(() => {
+    setLocalValue(value.toString());
+  }, [value]);
+
+  const handleCommit = () => {
+    let parsed = parseFloat(localValue);
+    if (isNaN(parsed)) {
+      setLocalValue(value.toString());
+      return;
+    }
+
+    // Clamp to min/max
+    if (parsed < min) parsed = min;
+    if (parsed > max) parsed = max;
+
+    setLocalValue(parsed.toString());
+    onCommit(compId, parsed);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleCommit();
+      e.currentTarget.blur();
+    }
+  };
+
+  return (
+    <Input
+      type="number"
+      value={localValue}
+      onChange={(e) => setLocalValue(e.target.value)}
+      onBlur={handleCommit}
+      onKeyDown={handleKeyDown}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      className="w-20 h-6 text-xs bg-background border-border font-mono text-right"
+    />
+  );
+}
+
 export function ControlPanel({ components, params, options, lastChanged, useESeries, insights, onParamChange, onToggle, onESeriesToggle }: ControlPanelProps) {
   const [insightDialogOpen, setInsightDialogOpen] = React.useState(false);
   const [selectedCompId, setSelectedCompId] = React.useState<string | null>(null);
@@ -90,15 +151,14 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <Input
-                  type="number"
+                <NumericInput
+                  compId={comp.id}
                   value={params[comp.id] ?? comp.value}
-                  onChange={e => onParamChange(comp.id, parseFloat(e.target.value) || comp.value)}
                   min={comp.min}
                   max={comp.max}
                   step={useESeries && (comp.type === 'resistor' || comp.type === 'capacitor') ? 'any' : comp.step}
                   disabled={!isEnabled}
-                  className="w-20 h-6 text-xs bg-background border-border font-mono text-right"
+                  onCommit={onParamChange}
                 />
                 {isOptional && (
                   <Switch

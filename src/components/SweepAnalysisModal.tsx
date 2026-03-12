@@ -53,6 +53,11 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
     setMcResult(res);
   };
 
+  const mcValues = mcResult ? mcResult.results.map(r => r.metric_value).filter(v => v !== undefined) as number[] : [];
+  const mcMin = mcValues.length > 0 ? Math.min(...mcValues) : 0;
+  const mcMax = mcValues.length > 0 ? Math.max(...mcValues) : 0;
+  const hasZeroVariance = mcValues.length > 0 && mcMin === mcMax;
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -66,7 +71,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
           <DialogTitle className="text-sm font-mono tracking-widest uppercase text-primary">Advanced Analysis</DialogTitle>
         </DialogHeader>
 
-        <Tabs value={mode} onValueChange={(v: any) => setMode(v)} className="w-full mt-2">
+        <Tabs value={mode} onValueChange={(v) => setMode(v as 'sweep' | 'montecarlo')} className="w-full mt-2">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="sweep">Sweep Analysis</TabsTrigger>
             <TabsTrigger value="montecarlo">Tolerance (Monte Carlo)</TabsTrigger>
@@ -94,7 +99,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
                 <SelectValue placeholder="Select param" />
               </SelectTrigger>
               <SelectContent>
-                {template.components.filter(c => c.type !== 'parameter').map(c => (
+                {template.components.map(c => (
                   <SelectItem key={c.id} value={c.id} className="text-xs font-mono">{c.label} ({c.id})</SelectItem>
                 ))}
               </SelectContent>
@@ -111,8 +116,15 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
           <Button onClick={handleSweep} className="h-8 text-xs font-mono">Run Sweep</Button>
         </div>
 
-        {result && result.results.length > 0 && result.results[0].metric_value !== undefined && (
+        {result && (
           <div className="mt-6 border border-border rounded-sm overflow-hidden h-[300px]">
+            {result.results.length === 0 || result.results[0].metric_value === undefined ? (
+              <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
+                <span className="text-destructive mb-2">Simulation Failed or No Data</span>
+                <p>The sweep did not return valid data for the selected metric.</p>
+                <p className="mt-2 opacity-70">Check if the selected metric is applicable to this circuit, or try a different parameter range.</p>
+              </div>
+            ) : (
             <Suspense fallback={<div className="h-full flex items-center justify-center text-xs font-mono text-muted-foreground">Loading plot...</div>}>
               <Plot
                 data={[{
@@ -142,6 +154,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
                 style={{ width: '100%', height: '100%' }}
               />
             </Suspense>
+            )}
           </div>
         )}
         </TabsContent>
@@ -171,29 +184,43 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
             <Button onClick={handleMonteCarlo} className="h-8 text-xs font-mono">Run Monte Carlo</Button>
           </div>
 
-          {mcResult && mcResult.results.length > 0 && (
+          {mcResult && (
             <div className="mt-6 border border-border rounded-sm overflow-hidden h-[300px]">
-              <Suspense fallback={<div className="h-full flex items-center justify-center text-xs font-mono text-muted-foreground">Loading plot...</div>}>
-                <Plot
-                  data={[{
-                    x: mcResult.results.map(r => r.metric_value).filter(v => v !== undefined),
-                    type: 'histogram',
-                    marker: { color: '#00BFFF' },
-                    name: 'Distribution',
-                  }]}
-                  layout={{
-                    paper_bgcolor: '#0A0A0B',
-                    plot_bgcolor: '#0A0A0B',
-                    font: { family: 'JetBrains Mono', color: '#E0E0E0', size: 10 },
-                    margin: { l: 50, r: 20, t: 30, b: 40 },
-                    xaxis: { title: { text: mcResult.metric.includes('Av_midband') ? 'Gain (V/V)' : AVAILABLE_METRICS.find(m => m.value === mcResult.metric)?.label || mcResult.metric }, gridcolor: '#2A2A2D' },
-                    yaxis: { title: { text: 'Count' }, gridcolor: '#2A2A2D' },
-                    height: 300,
-                  }}
-                  config={{ displayModeBar: false, responsive: true }}
-                  style={{ width: '100%', height: '100%' }}
-                />
-              </Suspense>
+              {mcValues.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
+                  <span className="text-destructive mb-2">Simulation Failed or No Data</span>
+                  <p>The Monte Carlo simulation did not return valid data for the selected metric.</p>
+                  <p className="mt-2 opacity-70">Check if the selected metric is applicable to this circuit.</p>
+                </div>
+              ) : hasZeroVariance ? (
+                <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
+                  <span className="text-destructive mb-2">Zero Variance Detected</span>
+                  <p>All iterations returned the exact same value: <strong>{mcMin}</strong>.</p>
+                  <p className="mt-2 opacity-70">This usually means the selected metric is not affected by the components currently subject to tolerance, or the calculation does not vary with component changes.</p>
+                </div>
+              ) : (
+                <Suspense fallback={<div className="h-full flex items-center justify-center text-xs font-mono text-muted-foreground">Loading plot...</div>}>
+                  <Plot
+                    data={[{
+                      x: mcValues,
+                      type: 'histogram',
+                      marker: { color: '#00BFFF' },
+                      name: 'Distribution',
+                    }]}
+                    layout={{
+                      paper_bgcolor: '#0A0A0B',
+                      plot_bgcolor: '#0A0A0B',
+                      font: { family: 'JetBrains Mono', color: '#E0E0E0', size: 10 },
+                      margin: { l: 50, r: 20, t: 30, b: 40 },
+                      xaxis: { title: { text: mcResult.metric.includes('Av_midband') ? 'Gain (V/V)' : AVAILABLE_METRICS.find(m => m.value === mcResult.metric)?.label || mcResult.metric }, gridcolor: '#2A2A2D' },
+                      yaxis: { title: { text: 'Count' }, gridcolor: '#2A2A2D' },
+                      height: 300,
+                    }}
+                    config={{ displayModeBar: false, responsive: true }}
+                    style={{ width: '100%', height: '100%' }}
+                  />
+                </Suspense>
+              )}
             </div>
           )}
         </TabsContent>
