@@ -7,16 +7,25 @@ export default function Home() {
   const categories = Array.from(new Set(circuitList.map((c) => c.category)));
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-foreground" style={{ backgroundColor: 'hsl(222, 47%, 5%)' }}>
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        {/* Background glow */}
+      <section className="relative overflow-hidden min-h-[100dvh] flex flex-col justify-center">
+        {/* Subtle grid background */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.04]"
+          style={{
+            backgroundImage: 'linear-gradient(hsl(210, 40%, 60%) 1px, transparent 1px), linear-gradient(90deg, hsl(210, 40%, 60%) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+
+        {/* Background glow — top right, smaller */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
-          <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] rounded-full bg-accent/5 blur-[100px]" />
+          <div className="absolute top-[10%] right-[10%] w-[350px] h-[350px] rounded-full bg-primary/10 blur-[120px] opacity-60" />
+          <div className="absolute top-[5%] right-[25%] w-[200px] h-[200px] rounded-full bg-accent/8 blur-[100px] opacity-45" />
         </div>
 
-        <div className="relative max-w-5xl mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24 text-center space-y-8">
+        <div className="relative max-w-5xl mx-auto w-full px-6 text-center space-y-8 -mt-16">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-secondary/40 px-4 py-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Zap className="w-3.5 h-3.5 text-primary" />
@@ -24,7 +33,7 @@ export default function Home() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-mono font-bold tracking-tight leading-[1.1]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.15]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Understand Circuits,
             <br />
             <span className="text-primary">Not Just Simulate Them.</span>
@@ -63,20 +72,20 @@ export default function Home() {
             <h3 className="text-sm font-mono font-medium uppercase tracking-wider text-muted-foreground/70 border-b border-border/40 pb-1.5">
               {category}
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
               {circuitList
                 .filter((c) => c.category === category)
                 .map((circuit) => (
                   <Link
                     key={circuit.id}
                     to={`/circuit/${circuit.id}`}
-                    className="group block rounded-lg border border-border/40 bg-card hover:border-primary/40 transition-all duration-200 hover:shadow-[0_0_20px_-6px_hsl(var(--primary)/0.15)]"
+                    className="group block rounded-lg border border-border/40 bg-card/20 backdrop-blur-md hover:bg-card/40 hover:border-primary/40 transition-all duration-300 hover:shadow-[0_0_20px_-6px_hsl(var(--primary)/0.15)]"
                   >
                     {/* Color bar */}
                     <div className="h-1 rounded-t-lg bg-gradient-to-r from-primary/30 to-accent/20 group-hover:from-primary/60 group-hover:to-accent/40 transition-all" />
 
-                    <div className="p-3 space-y-1.5">
-                      <h4 className="text-xs font-mono font-medium leading-snug tracking-tight group-hover:text-primary transition-colors line-clamp-2">
+                    <div className="p-4 pt-7 space-y-2">
+                      <h4 className="text-sm font-mono font-medium leading-snug tracking-tight group-hover:text-primary transition-colors line-clamp-2">
                         {circuit.name}
                       </h4>
                       <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2">
