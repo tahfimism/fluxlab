@@ -19,6 +19,23 @@ export const bjtFixedBiasSchematic = (params: Record<string, number>): { nodes: 
     { id: 'e-RC-C', source: 'RC', target: 'Q1', targetHandle: 'C', type: 'straight', style: wireStyle },
     { id: 'e-Q1-gnd', source: 'Q1', sourceHandle: 'E', target: 'gnd1', type: 'straight', style: wireStyle },
   ];
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 265 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 265 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'RB', targetHandle: 'target', type: 'straight', style: wireStyle }); // In fixed bias AC, input goes to base, often through coupling capacitor, meeting RB at base.
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 170 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 350 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q1', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -39,6 +56,29 @@ export const bjtEmitterBiasSchematic = (params: Record<string, number>): { nodes
     { id: 'e-Q1-RE', source: 'Q1', sourceHandle: 'E', target: 'RE', type: 'straight', style: wireStyle },
     { id: 'e-RE-gnd', source: 'RE', target: 'gnd1', type: 'straight', style: wireStyle },
   ];
+
+  if (params.CE !== undefined) {
+    nodes.push({ id: 'CE', type: 'capacitor', position: { x: 275, y: 340 }, data: { label: `CE = ${params.CE}uF`, direction: 'vertical' } });
+    edges.push({ id: 'e-Q1-CE', source: 'Q1', sourceHandle: 'E', target: 'CE', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-CE-gnd', source: 'CE', sourceHandle: 'source', target: 'gnd1', type: 'step', style: wireStyle });
+  }
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 265 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 265 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'RB', targetHandle: 'target', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 170 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 350 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q1', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -56,6 +96,7 @@ export const bjtCollectorFeedbackSchematic = (params: Record<string, number>): {
     { id: 'e-RC-C', source: 'RC', target: 'Q1', targetHandle: 'C', type: 'straight', style: wireStyle },
     { id: 'e-RF-B', source: 'RF', sourceHandle: 'source', target: 'Q1', targetHandle: 'B', type: 'step', style: wireStyle },
   ];
+
   if (params.RE) {
     nodes.push({ id: 'RE', type: 'resistor', position: { x: 215, y: 340 }, data: { label: `RE = ${params.RE}k`, direction: 'vertical' } });
     edges.push({ id: 'e-Q1-RE', source: 'Q1', sourceHandle: 'E', target: 'RE', type: 'straight', style: wireStyle });
@@ -63,6 +104,23 @@ export const bjtCollectorFeedbackSchematic = (params: Record<string, number>): {
   } else {
     edges.push({ id: 'e-Q1-gnd', source: 'Q1', sourceHandle: 'E', target: 'gnd1', type: 'straight', style: wireStyle });
   }
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 265 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 265 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'Q1', targetHandle: 'B', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 170 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 350 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q1', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -73,7 +131,6 @@ export const bjtCeSchematic = (params: Record<string, number>): { nodes: Node[],
     { id: 'R1', type: 'resistor', position: { x: 100, y: 140 }, data: { label: `R1 = ${params.R1}k`, direction: 'vertical' } },
     { id: 'R2', type: 'resistor', position: { x: 100, y: 340 }, data: { label: `R2 = ${params.R2}k`, direction: 'vertical' } },
     { id: 'RC', type: 'resistor', position: { x: 215, y: 140 }, data: { label: `RC = ${params.RC}k`, direction: 'vertical' } },
-    { id: 'RE', type: 'resistor', position: { x: 215, y: 340 }, data: { label: `RE = ${params.RE}k`, direction: 'vertical' } },
     { id: 'Q1', type: 'bjt', position: { x: 200, y: 250 }, data: { label: 'Q1' } },
     { id: 'gnd1', type: 'ground', position: { x: 100, y: 450 }, data: {} },
     { id: 'gnd2', type: 'ground', position: { x: 215, y: 450 }, data: {} },
@@ -86,9 +143,31 @@ export const bjtCeSchematic = (params: Record<string, number>): { nodes: Node[],
     { id: 'e-R1-R2', source: 'R1', sourceHandle: 'source', target: 'R2', targetHandle: 'target', type: 'straight', style: wireStyle },
     { id: 'e-R2-gnd', source: 'R2', sourceHandle: 'source', target: 'gnd1', type: 'straight', style: wireStyle },
     { id: 'e-RC-C', source: 'RC', sourceHandle: 'source', target: 'Q1', targetHandle: 'C', type: 'straight', style: wireStyle },
-    { id: 'e-Q1-RE', source: 'Q1', sourceHandle: 'E', target: 'RE', targetHandle: 'target', type: 'straight', style: wireStyle },
-    { id: 'e-RE-gnd', source: 'RE', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle },
   ];
+
+  if (params.RE) {
+    nodes.push({ id: 'RE', type: 'resistor', position: { x: 215, y: 340 }, data: { label: `RE = ${params.RE}k`, direction: 'vertical' } });
+    edges.push({ id: 'e-Q1-RE', source: 'Q1', sourceHandle: 'E', target: 'RE', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-RE-gnd', source: 'RE', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  } else {
+    edges.push({ id: 'e-Q1-gnd', source: 'Q1', sourceHandle: 'E', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: 0, y: 265 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 50, y: 265 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'Q1', targetHandle: 'B', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 170 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd3', type: 'ground', position: { x: 330, y: 450 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q1', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd3', type: 'straight', style: wireStyle });
+  }
 
   return { nodes, edges };
 };
@@ -110,6 +189,23 @@ export const bjtCommonBaseSchematic = (params: Record<string, number>): { nodes:
     { id: 'e-RC-C', source: 'RC', sourceHandle: 'source', target: 'Q1', targetHandle: 'C', type: 'straight', style: wireStyle },
     { id: 'e-B-gnd', source: 'Q1', sourceHandle: 'B', target: 'gnd1', type: 'straight', style: wireStyle },
   ];
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 340 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 340 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-E', source: 'C1', sourceHandle: 'source', target: 'Q1', targetHandle: 'E', type: 'step', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 170 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 350 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q1', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -136,6 +232,22 @@ export const bjtEmitterFollowerSchematic = (params: Record<string, number>): { n
     edges.push({ id: 'e-R2-gnd', source: 'R2', sourceHandle: 'source', target: 'gnd3', type: 'straight', style: wireStyle });
   }
 
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 265 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 265 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'Q1', targetHandle: 'B', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 380 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 340 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 450 }, data: {} });
+    edges.push({ id: 'e-E-C2', source: 'Q1', sourceHandle: 'E', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -158,6 +270,29 @@ export const bjtDarlingtonSchematic = (params: Record<string, number>): { nodes:
     { id: 'e-Q2E-RE', source: 'Q2', sourceHandle: 'E', target: 'RE', targetHandle: 'target', type: 'straight', style: wireStyle },
     { id: 'e-RE-gnd', source: 'RE', sourceHandle: 'source', target: 'gnd1', type: 'straight', style: wireStyle },
   ];
+
+  if (params.Vi !== undefined) {
+    nodes.push({ id: 'Vi', type: 'voltage_source', position: { x: -20, y: 215 }, data: { label: `Vi` } });
+    nodes.push({ id: 'C1', type: 'capacitor', position: { x: 30, y: 215 }, data: { label: `C1` } });
+    edges.push({ id: 'e-Vi-C1', source: 'Vi', target: 'C1', targetHandle: 'target', type: 'straight', style: wireStyle });
+    edges.push({ id: 'e-C1-B', source: 'C1', sourceHandle: 'source', target: 'RB', targetHandle: 'target', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RC !== undefined) {
+    nodes.push({ id: 'RC', type: 'resistor', position: { x: 245, y: 120 }, data: { label: `RC = ${params.RC}k`, direction: 'vertical' } });
+    edges.push({ id: 'e-vcc-RC', source: 'vcc', target: 'RC', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RC-Q2C', source: 'RC', sourceHandle: 'source', target: 'Q2', targetHandle: 'C', type: 'straight', style: wireStyle });
+  }
+
+  if (params.RL !== undefined) {
+    nodes.push({ id: 'C2', type: 'capacitor', position: { x: 275, y: 290 }, data: { label: `C2` } });
+    nodes.push({ id: 'RL', type: 'resistor', position: { x: 330, y: 250 }, data: { label: `RL = ${params.RL}k`, direction: 'vertical' } });
+    nodes.push({ id: 'gnd2', type: 'ground', position: { x: 330, y: 350 }, data: {} });
+    edges.push({ id: 'e-C-C2', source: 'Q2', sourceHandle: 'C', target: 'C2', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-C2-RL', source: 'C2', sourceHandle: 'source', target: 'RL', targetHandle: 'target', type: 'step', style: wireStyle });
+    edges.push({ id: 'e-RL-gnd', source: 'RL', sourceHandle: 'source', target: 'gnd2', type: 'straight', style: wireStyle });
+  }
+
   return { nodes, edges };
 };
 
@@ -279,29 +414,50 @@ export const getSchematicForCircuit = (circuitId: string, params: Record<string,
     case 'bjt_voltage_divider_ce':
     case 'bjt_voltage_divider_dc':
     case 'bjt_voltage_divider_bias':
+    case 'bjt_voltage_divider_ac':
+    case 'bjt_ce_voltage_divider_amplifier_ac':
+    case 'bjt_ce_voltage_divider_split_re_reverse_design_ac':
+    case 'bjt_cascaded_system_ac':
+    case 'bjt_cascaded_reverse_design_av':
       return bjtCeSchematic(params);
 
     case 'bjt_fixed_bias':
     case 'bjt_fixed_bias_dc':
+    case 'bjt_ce_fixed_bias_amplifier_ac':
+    case 'bjt_ce_fixed_bias_reverse_design_ac':
       return bjtFixedBiasSchematic(params);
 
     case 'bjt_emitter_bias_dc':
     case 'bjt_emitter_feedback_bias':
+    case 'bjt_ce_bypassed_emitter_bias_amplifier_ac':
+    case 'bjt_ce_unbypassed_emitter_bias_amplifier_ac':
+    case 'bjt_ce_unbypassed_ac':
+    case 'bjt_ce_unbypassed_reverse_design_ac':
       return bjtEmitterBiasSchematic(params);
 
     case 'bjt_collector_feedback_bias':
     case 'bjt_collector_feedback_dc':
+    case 'bjt_collector_feedback_amplifier_ac':
+    case 'bjt_collector_dc_feedback_amplifier_ac':
+    case 'bjt_collector_feedback_reverse_design_ac':
       return bjtCollectorFeedbackSchematic(params);
 
     case 'bjt_common_base_dc':
+    case 'bjt_common_base_amplifier_ac':
       return bjtCommonBaseSchematic(params);
 
     case 'bjt_emitter_follower_dc':
     case 'emitter_follower':
+    case 'bjt_emitter_follower_amplifier_ac':
+    case 'bjt_emitter_follower_reverse_design_zi':
       return bjtEmitterFollowerSchematic(params);
 
     case 'bjt_darlington_dc':
+    case 'bjt_darlington_amplifier_ac':
       return bjtDarlingtonSchematic(params);
+
+    case 'bjt_feedback_pair_amplifier_ac':
+      return bjtDarlingtonSchematic(params); // Uses a similar dual-transistor layout
 
     case 'bjt_cascode_dc':
       return bjtCascodeSchematic(params);
