@@ -3,6 +3,7 @@ import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { formatEngineering } from '@/lib/utils';
+import { RenderLatexText } from './RenderLatexText';
 
 export interface ParameterInputProps {
   label: string;
@@ -63,7 +64,7 @@ export function ParameterInput({
           className="text-[11px] font-bold cursor-pointer hover:text-primary transition-colors flex items-center gap-1.5"
           onClick={infoClick}
         >
-          {label}
+          <RenderLatexText text={label} />
         </label>
         <div className="flex items-center gap-1">
           <Input
