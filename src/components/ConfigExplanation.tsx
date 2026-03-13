@@ -5,6 +5,7 @@ import * as React from 'react';
 import { ConfigSection } from '@/types/circuit';
 import { BookOpen } from 'lucide-react';
 import { AppCard } from '@/components/AppCard';
+import { RenderLatexText } from '@/components/RenderLatexText';
 
 interface ConfigExplanationProps {
   sections: ConfigSection[];
@@ -30,7 +31,7 @@ export function ConfigExplanation({ sections, circuitName }: ConfigExplanationPr
               {section.title}
             </h3>
             <p className="text-sm font-prose text-muted-foreground leading-relaxed">
-              {section.content}
+              <RenderLatexText text={section.content} />
             </p>
           </AppCard>
         ))}

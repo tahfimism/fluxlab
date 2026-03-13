@@ -4,6 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ParameterInput } from '@/components/ParameterInput';
 import { AppCard } from '@/components/AppCard';
+import { RenderLatexText } from '@/components/RenderLatexText';
 import {
   Dialog,
   DialogContent,
@@ -130,7 +131,7 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
                 <ul className="list-disc pl-5 space-y-1.5">
                   {currentInsightIncrease.messages.map((msg, i) => (
                     <li key={i} className="text-sm text-muted-foreground font-sans leading-relaxed">
-                      {msg}
+                      <RenderLatexText text={msg} />
                     </li>
                   ))}
                 </ul>
@@ -148,7 +149,7 @@ export function ControlPanel({ components, params, options, lastChanged, useESer
                 <ul className="list-disc pl-5 space-y-1.5">
                   {currentInsightDecrease.messages.map((msg, i) => (
                     <li key={i} className="text-sm text-muted-foreground font-sans leading-relaxed">
-                      {msg}
+                      <RenderLatexText text={msg} />
                     </li>
                   ))}
                 </ul>
