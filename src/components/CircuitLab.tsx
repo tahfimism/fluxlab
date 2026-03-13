@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './ui/resizable';
 import { Drawer, DrawerContent, DrawerTrigger, DrawerTitle, DrawerHeader } from '@/components/ui/drawer';
 import { Settings2 } from 'lucide-react';
+import { RenderLatexText } from '@/components/RenderLatexText';
 
 function LeftPane({ template, params, options, lastChanged, lastDirection, updateParam, toggleOption, output, infoExpanded, setInfoExpanded, useESeries, setUseESeries }: any) {
   return (
@@ -146,7 +147,7 @@ function MobileConfigTab({ template }: any) {
                 {section.title}
               </div>
               <p className="text-[11px] font-prose text-muted-foreground leading-relaxed">
-                {section.content}
+                <RenderLatexText text={section.content} />
               </p>
             </div>
           ))}
