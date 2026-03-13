@@ -4,6 +4,7 @@ import { DerivationStep } from '@/types/circuit';
 import { Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { InteractiveSchematic } from './InteractiveSchematic';
+import { RenderLatexText } from './RenderLatexText';
 
 interface DerivationPaneProps {
   steps: DerivationStep[];
@@ -67,9 +68,9 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, circuit
             <div className="pl-6 space-y-2">
               {/* Explanation (Always Visible) */}
               {step.description && (
-                <p className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3 mb-2">
-                  {step.description}
-                </p>
+                <div className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3 mb-2">
+                  <RenderLatexText text={step.description} />
+                </div>
               )}
 
               {/* Mathematical Equation */}
