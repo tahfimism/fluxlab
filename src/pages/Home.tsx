@@ -46,11 +46,15 @@ export default function Home() {
 
           {/* CTA Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Button asChild size="lg" className="font-mono text-sm tracking-wide px-8">
-              <a href="#circuits">
-                Explore Circuits
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </a>
+            <Button
+              size="lg"
+              className="font-mono text-sm tracking-wide px-8"
+              onClick={() => {
+                document.getElementById('circuits')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Explore Circuits
+              <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
         </div>
