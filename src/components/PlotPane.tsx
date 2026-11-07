@@ -230,14 +230,14 @@ export function PlotPane({
   return (
     <TooltipProvider>
       <div className="h-full flex flex-col overflow-hidden bg-background">
-        {/* Plot Filter Ribbon */}
-        <div className="px-3 py-1.5 border-b border-border/40 bg-secondary/30 shrink-0 flex items-center justify-between gap-2">
+        {/* Subtle Plot Filter */}
+        <div className="px-3 py-1 border-b border-border/40 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
             <button
               onClick={() => setActivePlotTab('all')}
               className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
                 activePlotTab === 'all'
-                  ? 'bg-secondary text-foreground font-medium border border-border/60'
+                  ? 'bg-secondary text-foreground font-medium'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -248,7 +248,7 @@ export function PlotPane({
                 onClick={() => setActivePlotTab('bode')}
                 className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
                   activePlotTab === 'bode'
-                    ? 'bg-secondary text-foreground font-medium border border-border/60'
+                    ? 'bg-secondary text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -260,7 +260,7 @@ export function PlotPane({
                 onClick={() => setActivePlotTab('transient')}
                 className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
                   activePlotTab === 'transient'
-                    ? 'bg-secondary text-foreground font-medium border border-border/60'
+                    ? 'bg-secondary text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -272,7 +272,7 @@ export function PlotPane({
                 onClick={() => setActivePlotTab('icvce')}
                 className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
                   activePlotTab === 'icvce'
-                    ? 'bg-secondary text-foreground font-medium border border-border/60'
+                    ? 'bg-secondary text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -280,10 +280,6 @@ export function PlotPane({
               </button>
             )}
           </div>
-
-          <span className="text-[10px] font-mono text-muted-foreground hidden sm:inline">
-            Interactive Plotly engine
-          </span>
         </div>
 
         {/* Charts Scroll Container */}
