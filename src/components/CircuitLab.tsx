@@ -1,7 +1,6 @@
 /**
- * CircuitLab — Precision electronic laboratory workspace.
- * Tabbed layout by default with visually creative instrument channel tab bar,
- * full keyboard shortcuts, and seamless parameter tuning.
+ * CircuitLab — Relaxed, elegant electronic laboratory workspace.
+ * Generous breathing space, calm typography, and clean tabbed navigation.
  */
 import * as React from 'react';
 import { useCircuitSolver } from '@/hooks/useCircuitSolver';
@@ -22,8 +21,6 @@ import {
   LineChart,
   BookOpen,
   FileSpreadsheet,
-  Columns,
-  Layers,
   Copy,
   Check,
   Sigma,
@@ -33,7 +30,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { InteractiveSchematic } from './InteractiveSchematic';
 import { SweepAnalysisModal } from './SweepAnalysisModal';
 import { useToast } from '@/hooks/use-toast';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './ui/resizable';
 
 function LeftPane({
   template,
@@ -46,22 +42,20 @@ function LeftPane({
   setUseESeries,
 }: any) {
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-card/20">
-      {/* Calm, Single Section Header */}
-      <div className="px-4 py-3 border-b border-border/50 shrink-0 bg-background/50 flex items-center justify-between">
-        <div className="min-w-0 pr-2">
-          <h2 className="text-xs font-medium text-foreground tracking-tight truncate">
-            {template.name}
-          </h2>
-          <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-            {template.components.length} components · {template.category.replace(/_/g, ' ')}
-          </p>
-        </div>
+    <div className="h-full flex flex-col overflow-hidden bg-card/10">
+      {/* Calm, Relaxed Section Header */}
+      <div className="px-6 py-4 border-b border-border/40 shrink-0 bg-background/50">
+        <h2 className="text-sm font-medium text-foreground tracking-tight truncate">
+          {template.name}
+        </h2>
+        <p className="text-xs text-muted-foreground truncate mt-1">
+          {template.components.length} components · {template.category.replace(/_/g, ' ')}
+        </p>
       </div>
 
       {/* Component Parameters List */}
       <ScrollArea className="flex-1">
-        <div className="p-3">
+        <div className="p-5">
           <ControlPanel
             components={template.components}
             params={params}
@@ -79,70 +73,27 @@ function LeftPane({
   );
 }
 
-function CenterPane({
-  output,
-  params,
-  lastChanged,
-  template,
-  activeComponent,
-  setActiveComponent,
-}: any) {
-  return (
-    <div className="h-full flex flex-col overflow-hidden bg-background">
-      <ResizablePanelGroup direction="vertical">
-        {/* Top: Interactive Schematic */}
-        <ResizablePanel defaultSize={45} minSize={25} className="relative">
-          <InteractiveSchematic
-            circuitId={template.circuit_id}
-            params={params}
-            activeComponent={activeComponent}
-          />
-        </ResizablePanel>
-
-        <ResizableHandle withHandle />
-
-        {/* Bottom: Step-by-Step Derivations */}
-        <ResizablePanel defaultSize={55} minSize={25}>
-          <ScrollArea className="h-full">
-            <DerivationPane
-              steps={output.derivation}
-              lastChanged={lastChanged}
-              setActiveComponent={setActiveComponent}
-              circuitId={template.circuit_id}
-              params={params}
-            />
-          </ScrollArea>
-        </ResizablePanel>
-      </ResizablePanelGroup>
-    </div>
-  );
-}
-
-interface TabMenuBarProps {
+interface TabNavBarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
-  template: any;
-  output: any;
   isMobile: boolean;
-  activeComponent: string | null;
   activePlotTab: 'all' | 'bode' | 'transient' | 'icvce';
   onPlotTabChange: (tab: 'all' | 'bode' | 'transient' | 'icvce') => void;
   onCopyReport: () => void;
   copiedReport: boolean;
+  hasDcBias: boolean;
 }
 
-function TabMenuBar({
+function TabNavBar({
   activeTab,
   onTabChange,
-  template,
-  output,
   isMobile,
-  activeComponent,
   activePlotTab,
   onPlotTabChange,
   onCopyReport,
   copiedReport,
-}: TabMenuBarProps) {
+  hasDcBias,
+}: TabNavBarProps) {
   const tabs = React.useMemo(() => {
     const list = [];
     if (isMobile) {
@@ -150,59 +101,44 @@ function TabMenuBar({
         id: 'parameters',
         label: 'Parameters',
         icon: Sliders,
-        keyNumber: '0',
-        badge: 'Tune',
       });
     }
-
-    const vceVal = output.dc_bias?.Vce?.value;
-    const vceStr = vceVal !== undefined && !isNaN(vceVal) ? `${vceVal.toFixed(1)}V` : 'DC';
 
     list.push(
       {
         id: 'diagram',
         label: 'Schematic',
         icon: Cpu,
-        keyNumber: '1',
-        badge: `${template.components?.length || 0} parts`,
       },
       {
         id: 'derivation',
         label: 'Equations',
         icon: Sigma,
-        keyNumber: '2',
-        badge: `${output.derivation?.length || 0} steps`,
       },
       {
         id: 'graphs',
         label: 'Waveforms',
         icon: LineChart,
-        keyNumber: '3',
-        badge: 'Live AC',
       },
       {
         id: 'results',
         label: 'Results',
         icon: FileSpreadsheet,
-        keyNumber: '4',
-        badge: vceStr,
       },
       {
         id: 'guide',
         label: 'Guide',
         icon: BookOpen,
-        keyNumber: '5',
-        badge: 'Theory',
       }
     );
 
     return list;
-  }, [isMobile, template, output]);
+  }, [isMobile]);
 
   return (
-    <div className="h-11 border-b border-border/60 bg-card/35 backdrop-blur-md px-3 flex items-center justify-between gap-3 shrink-0 z-10">
-      {/* Creative Channel Selector Rail */}
-      <div className="flex items-center gap-1 bg-secondary/35 p-1 rounded-lg border border-border/40 overflow-x-auto hide-scrollbar">
+    <nav className="h-12 border-b border-border/50 px-6 sm:px-8 flex items-center justify-between bg-background shrink-0 z-10">
+      {/* Calm, Relaxed Tab Links with Generous Gap */}
+      <div className="flex items-center gap-7 sm:gap-9 overflow-x-auto hide-scrollbar h-full">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
@@ -211,67 +147,39 @@ function TabMenuBar({
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`text-xs px-2.5 py-1 rounded-md transition-all duration-150 ease-out whitespace-nowrap flex items-center gap-1.5 ${
+              className={`h-full text-xs sm:text-sm transition-colors relative flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'bg-background text-foreground shadow-xs border border-border/80 font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary/40 font-normal border border-transparent'
+                  ? 'text-foreground font-medium'
+                  : 'text-muted-foreground hover:text-foreground font-normal'
               }`}
             >
-              {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)] mr-0.5 shrink-0" />
-              )}
               <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
               <span>{tab.label}</span>
-              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded font-normal ${
-                isActive ? 'bg-secondary/70 text-foreground' : 'bg-secondary/40 text-muted-foreground/75'
-              }`}>
-                {tab.badge}
-              </span>
-              {!isMobile && (
-                <kbd className="hidden lg:inline-flex text-[9px] font-mono px-1 py-0.2 rounded bg-secondary/80 text-muted-foreground/80 border border-border/40">
-                  {tab.keyNumber}
-                </kbd>
+              {isActive && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
               )}
             </button>
           );
         })}
       </div>
 
-      {/* Right Side Contextual HUD */}
-      <div className="hidden sm:flex items-center gap-2 shrink-0">
-        {activeTab === 'diagram' && (
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="hidden md:inline">Interactive schematic probe</span>
-            {activeComponent && (
-              <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px]">
-                Probe: {activeComponent}
-              </span>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'derivation' && (
-          <span className="text-[11px] font-mono text-muted-foreground hidden md:inline">
-            Analytical symbolic derivations
-          </span>
-        )}
-
+      {/* Right Side Relaxed Contextual Controls */}
+      <div className="hidden sm:flex items-center gap-3 shrink-0">
         {activeTab === 'graphs' && (
-          <div className="flex items-center gap-1 bg-secondary/40 p-0.5 rounded border border-border/40">
+          <div className="flex items-center gap-1 bg-secondary/30 p-0.5 rounded border border-border/40">
             <button
               onClick={() => onPlotTabChange('all')}
-              className={`text-[11px] px-2 py-0.5 rounded transition-colors ${
+              className={`text-xs px-2.5 py-1 rounded transition-colors ${
                 activePlotTab === 'all'
                   ? 'bg-background text-foreground font-medium shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              All plots
+              All
             </button>
             <button
               onClick={() => onPlotTabChange('bode')}
-              className={`text-[11px] px-2 py-0.5 rounded transition-colors ${
+              className={`text-xs px-2.5 py-1 rounded transition-colors ${
                 activePlotTab === 'bode'
                   ? 'bg-background text-foreground font-medium shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
@@ -281,7 +189,7 @@ function TabMenuBar({
             </button>
             <button
               onClick={() => onPlotTabChange('transient')}
-              className={`text-[11px] px-2 py-0.5 rounded transition-colors ${
+              className={`text-xs px-2.5 py-1 rounded transition-colors ${
                 activePlotTab === 'transient'
                   ? 'bg-background text-foreground font-medium shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
@@ -289,10 +197,10 @@ function TabMenuBar({
             >
               Transient
             </button>
-            {template.analysis?.dc_bias && (
+            {hasDcBias && (
               <button
                 onClick={() => onPlotTabChange('icvce')}
-                className={`text-[11px] px-2 py-0.5 rounded transition-colors ${
+                className={`text-xs px-2.5 py-1 rounded transition-colors ${
                   activePlotTab === 'icvce'
                     ? 'bg-background text-foreground font-medium shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -308,7 +216,7 @@ function TabMenuBar({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs font-mono gap-1.5 text-muted-foreground hover:text-foreground"
+            className="h-8 px-2.5 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
             onClick={onCopyReport}
             title="Copy test report to clipboard"
           >
@@ -325,14 +233,8 @@ function TabMenuBar({
             )}
           </Button>
         )}
-
-        {activeTab === 'guide' && (
-          <span className="text-[11px] font-mono text-muted-foreground/80 px-2 py-0.5 rounded bg-secondary/50">
-            {template.category.replace(/_/g, ' ')}
-          </span>
-        )}
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -341,8 +243,6 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
   const navigate = useNavigate();
 
   const [leftPanelExpanded, setLeftPanelExpanded] = React.useState(true);
-  // Default to 'tabs' layout mode per user request!
-  const [viewMode, setViewMode] = React.useState<'tabs' | 'workbench'>('tabs');
   const [activeTab, setActiveTab] = React.useState<string>('diagram');
   const [activePlotTab, setActivePlotTab] = React.useState<'all' | 'bode' | 'transient' | 'icvce'>('all');
   const [activeComponent, setActiveComponent] = React.useState<string | null>(null);
@@ -384,11 +284,10 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
     });
   };
 
-  // Copy structured lab report for results tab
   const handleCopyReport = () => {
     const lines = [
       `# FluxLab Circuit Report: ${template.name}`,
-      `Topology: ${template.category} | Timestamp: ${new Date().toISOString()}`,
+      `Topology: ${template.category} | Date: ${new Date().toLocaleDateString()}`,
       '',
       '## DC Operating Point',
     ];
@@ -414,13 +313,13 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
       setCopiedReport(true);
       setTimeout(() => setCopiedReport(false), 2000);
       toast({
-        title: 'Lab Report Copied',
-        description: 'Structured measurements copied to clipboard.',
+        title: 'Report Copied',
+        description: 'Measurements copied to clipboard.',
       });
     });
   };
 
-  // Keyboard shortcut listener: 1..5 for tabs, [ or ] for parameter sidebar
+  // Keyboard shortcut listener
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
@@ -454,76 +353,45 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
 
   return (
     <div className="h-[100dvh] w-screen flex flex-col bg-background text-foreground overflow-hidden">
-      {/* Top Header Bar — Quiet & Compact */}
-      <header className="h-10 sm:h-11 flex items-center justify-between px-3 border-b border-border/50 shrink-0 bg-card/30 z-20">
-        <div className="flex items-center gap-2 sm:gap-3">
+      {/* Top Header Bar — Quiet, Relaxed, 48px */}
+      <header className="h-12 flex items-center justify-between px-4 sm:px-6 border-b border-border/50 shrink-0 bg-background z-20">
+        <div className="flex items-center gap-3">
           {!isMobile && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
               onClick={() => setLeftPanelExpanded((v) => !v)}
-              title={leftPanelExpanded ? 'Collapse parameters ([)' : 'Expand parameters ([)'}
+              title={leftPanelExpanded ? 'Collapse parameters' : 'Expand parameters'}
             >
               {leftPanelExpanded ? (
-                <PanelLeftClose className="h-3.5 w-3.5" />
+                <PanelLeftClose className="h-4 w-4" />
               ) : (
-                <PanelLeftOpen className="h-3.5 w-3.5" />
+                <PanelLeftOpen className="h-4 w-4" />
               )}
             </Button>
           )}
 
           <Link
             to="/"
-            className="flex items-center gap-1.5 text-foreground hover:text-primary transition-colors"
+            className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
           >
-            <div className="w-5 h-5 rounded bg-primary/10 border border-primary/40 flex items-center justify-center">
+            <div className="w-5 h-5 rounded bg-primary/10 border border-primary/30 flex items-center justify-center">
               <span className="text-primary font-mono text-[11px] font-bold">FL</span>
             </div>
-            <span className="font-medium text-xs tracking-tight hidden sm:inline">
+            <span className="font-medium text-sm tracking-tight hidden sm:inline">
               FluxLab
             </span>
           </Link>
 
-          <div className="h-3.5 w-px bg-border/50 hidden sm:block" />
+          <div className="h-4 w-px bg-border/50 hidden sm:block" />
 
           <div className="w-[180px] sm:w-[220px] md:w-[260px]">
             <CircuitSelector circuitId={circuitId} onChange={handleSwitchCircuit} />
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {!isMobile && (
-            <div className="flex items-center bg-secondary/40 p-0.5 rounded border border-border/50">
-              <button
-                type="button"
-                onClick={() => setViewMode('tabs')}
-                className={`text-xs px-2.5 py-1 rounded transition-colors flex items-center gap-1 ${
-                  viewMode === 'tabs'
-                    ? 'bg-background text-foreground shadow-xs font-medium'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                title="Tabbed focus workspace (Default)"
-              >
-                <Layers className="w-3 h-3" />
-                <span>Tabs</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('workbench')}
-                className={`text-xs px-2.5 py-1 rounded transition-colors flex items-center gap-1 ${
-                  viewMode === 'workbench'
-                    ? 'bg-background text-foreground shadow-xs font-medium'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                title="3-Pane resizable workbench"
-              >
-                <Columns className="w-3 h-3" />
-                <span>Workbench</span>
-              </button>
-            </div>
-          )}
-
+        <div className="flex items-center gap-2">
           <SweepAnalysisModal
             template={template}
             runSweep={runSweep}
@@ -533,7 +401,7 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5 font-normal"
+            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5 font-normal"
             onClick={handleShare}
             title="Copy shareable link"
           >
@@ -544,12 +412,41 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
       </header>
 
       {/* Main Workspace Body */}
-      <div className="flex flex-1 overflow-hidden">
-        {viewMode === 'tabs' ? (
-          /* Default Tabbed Layout: Left parameter sidebar + Top creative tab menu bar + Full canvas tab content */
-          <div className="flex flex-1 overflow-hidden w-full">
-            {!isMobile && leftPanelExpanded && (
-              <div className="w-[280px] lg:w-[320px] h-full border-r border-border/50 shrink-0 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden w-full">
+        {/* Left Parameters Sidebar */}
+        {!isMobile && leftPanelExpanded && (
+          <div className="w-[300px] lg:w-[340px] h-full border-r border-border/50 shrink-0 overflow-hidden">
+            <LeftPane
+              template={template}
+              params={params}
+              options={options}
+              lastChanged={lastChanged}
+              updateParam={updateParam}
+              toggleOption={toggleOption}
+              useESeries={useESeries}
+              setUseESeries={setUseESeries}
+            />
+          </div>
+        )}
+
+        {/* Right Main Content */}
+        <div className="flex-1 flex flex-col overflow-hidden bg-background">
+          {/* Relaxed, Calm Tab Navigation Bar */}
+          <TabNavBar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            isMobile={isMobile}
+            activePlotTab={activePlotTab}
+            onPlotTabChange={setActivePlotTab}
+            onCopyReport={handleCopyReport}
+            copiedReport={copiedReport}
+            hasDcBias={!!template.analysis?.dc_bias}
+          />
+
+          {/* Generous Tab Canvas Area */}
+          <div className="flex-1 overflow-hidden relative">
+            {isMobile && activeTab === 'parameters' && (
+              <div className="h-full w-full">
                 <LeftPane
                   template={template}
                   params={params}
@@ -562,153 +459,64 @@ export function CircuitLab({ defaultCircuitId }: { defaultCircuitId?: string }) 
                 />
               </div>
             )}
-
-            <div className="flex-1 flex flex-col overflow-hidden bg-background">
-              {/* Visually Creative Tab Menu Bar */}
-              <TabMenuBar
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                template={template}
-                output={output}
-                isMobile={isMobile}
-                activeComponent={activeComponent}
-                activePlotTab={activePlotTab}
-                onPlotTabChange={setActivePlotTab}
-                onCopyReport={handleCopyReport}
-                copiedReport={copiedReport}
-              />
-
-              {/* Tab Contents */}
-              <div className="flex-1 overflow-hidden relative">
-                {isMobile && activeTab === 'parameters' && (
-                  <div className="h-full w-full">
-                    <LeftPane
-                      template={template}
-                      params={params}
-                      options={options}
-                      lastChanged={lastChanged}
-                      updateParam={updateParam}
-                      toggleOption={toggleOption}
-                      useESeries={useESeries}
-                      setUseESeries={setUseESeries}
-                    />
-                  </div>
-                )}
-                {activeTab === 'diagram' && (
-                  <div className="h-full w-full relative">
-                    <InteractiveSchematic
-                      circuitId={template.circuit_id}
-                      params={params}
-                      activeComponent={activeComponent}
-                    />
-                  </div>
-                )}
-                {activeTab === 'derivation' && (
-                  <ScrollArea className="h-full">
-                    <DerivationPane
-                      steps={output.derivation}
-                      lastChanged={lastChanged}
-                      setActiveComponent={setActiveComponent}
-                      circuitId={template.circuit_id}
-                      params={params}
-                    />
-                  </ScrollArea>
-                )}
-                {activeTab === 'graphs' && (
-                  <PlotPane
-                    frequencyResponse={output.frequency_response}
-                    icVceCurves={output.ic_vce_curves}
-                    transient={output.transient}
-                    xyPlots={output.xy_plots}
-                    operatingPoint={output.operating_point}
-                    showIcVce={template.analysis.dc_bias}
-                    showCustomPlots={template.analysis.custom_plots}
-                    activePlotTab={activePlotTab}
-                    onActivePlotTabChange={setActivePlotTab}
-                    hideFilterBar={true}
-                  />
-                )}
-                {activeTab === 'results' && (
-                  <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8">
-                    <ResultsSummary
-                      dcBias={output.dc_bias}
-                      smallSignal={output.small_signal}
-                      showDC={template.analysis.dc_bias}
-                      showAC={template.analysis.small_signal}
-                    />
-                  </div>
-                )}
-                {activeTab === 'guide' && (
-                  <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8">
-                    <ConfigExplanation
-                      sections={template.configExplanation || []}
-                      circuitName={template.name}
-                    />
-                  </div>
-                )}
+            {activeTab === 'diagram' && (
+              <div className="h-full w-full relative">
+                <InteractiveSchematic
+                  circuitId={template.circuit_id}
+                  params={params}
+                  activeComponent={activeComponent}
+                />
               </div>
-            </div>
-          </div>
-        ) : (
-          /* Alternative 3-Pane Workbench Mode (Available via Mode Switcher) */
-          <ResizablePanelGroup direction="horizontal">
-            {leftPanelExpanded && (
-              <>
-                <ResizablePanel
-                  defaultSize={22}
-                  minSize={18}
-                  maxSize={30}
-                  className="border-r border-border/50 min-w-[270px] max-w-[380px]"
-                >
-                  <LeftPane
-                    template={template}
-                    params={params}
-                    options={options}
-                    lastChanged={lastChanged}
-                    updateParam={updateParam}
-                    toggleOption={toggleOption}
-                    useESeries={useESeries}
-                    setUseESeries={setUseESeries}
-                  />
-                </ResizablePanel>
-                <ResizableHandle withHandle />
-              </>
             )}
-
-            <ResizablePanel defaultSize={leftPanelExpanded ? 78 : 100} minSize={50}>
-              <ResizablePanelGroup direction="horizontal">
-                {/* Center: Schematic (top) + Derivations (bottom) with Resizable Divider */}
-                <ResizablePanel defaultSize={48} minSize={30}>
-                  <CenterPane
-                    output={output}
-                    params={params}
+            {activeTab === 'derivation' && (
+              <ScrollArea className="h-full">
+                <div className="py-8 sm:py-12 px-6">
+                  <DerivationPane
+                    steps={output.derivation}
                     lastChanged={lastChanged}
-                    template={template}
-                    activeComponent={activeComponent}
                     setActiveComponent={setActiveComponent}
+                    circuitId={template.circuit_id}
+                    params={params}
                   />
-                </ResizablePanel>
-
-                <ResizableHandle withHandle />
-
-                {/* Right: Waveforms & Results */}
-                <ResizablePanel defaultSize={52} minSize={32}>
-                  <div className="h-full flex flex-col overflow-hidden bg-background">
-                    <PlotPane
-                      frequencyResponse={output.frequency_response}
-                      icVceCurves={output.ic_vce_curves}
-                      transient={output.transient}
-                      xyPlots={output.xy_plots}
-                      operatingPoint={output.operating_point}
-                      showIcVce={template.analysis.dc_bias}
-                      showCustomPlots={template.analysis.custom_plots}
-                    />
-                  </div>
-                </ResizablePanel>
-              </ResizablePanelGroup>
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        )}
+                </div>
+              </ScrollArea>
+            )}
+            {activeTab === 'graphs' && (
+              <div className="h-full w-full overflow-hidden">
+                <PlotPane
+                  frequencyResponse={output.frequency_response}
+                  icVceCurves={output.ic_vce_curves}
+                  transient={output.transient}
+                  xyPlots={output.xy_plots}
+                  operatingPoint={output.operating_point}
+                  showIcVce={template.analysis.dc_bias}
+                  showCustomPlots={template.analysis.custom_plots}
+                  activePlotTab={activePlotTab}
+                  onActivePlotTabChange={setActivePlotTab}
+                  hideFilterBar={true}
+                />
+              </div>
+            )}
+            {activeTab === 'results' && (
+              <div className="h-full overflow-y-auto p-6 sm:p-10 max-w-5xl mx-auto">
+                <ResultsSummary
+                  dcBias={output.dc_bias}
+                  smallSignal={output.small_signal}
+                  showDC={template.analysis.dc_bias}
+                  showAC={template.analysis.small_signal}
+                />
+              </div>
+            )}
+            {activeTab === 'guide' && (
+              <div className="h-full overflow-y-auto p-6 sm:p-10 max-w-3xl mx-auto">
+                <ConfigExplanation
+                  sections={template.configExplanation || []}
+                  circuitName={template.name}
+                />
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
