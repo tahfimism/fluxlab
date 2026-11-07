@@ -161,3 +161,16 @@ input[type="range"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Calibrated studio sweep & engineering bench grid */
+.bg-studio-sweep {
+  background: radial-gradient(120% 75% at 50% -5%, rgba(26, 38, 58, 0.45) 0%, rgba(10, 13, 20, 1) 100%);
+}
+
+.bg-bench-grid {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
