@@ -82,22 +82,22 @@ export function DerivationPane({
         {steps.map((step, i) => (
           <div
             key={i}
-            className="p-4 rounded-lg border border-border/60 bg-card/40 space-y-3 transition-colors"
+            className="p-4 sm:p-5 rounded-lg border border-border/60 bg-card/40 space-y-3 transition-colors"
           >
             {/* Step header */}
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-mono font-medium text-muted-foreground px-1.5 py-0.5 rounded bg-secondary/50">
-                {String(i + 1).padStart(2, '0')}
+              <span className="text-xs font-mono font-medium text-muted-foreground px-2 py-0.5 rounded bg-secondary/60">
+                Step {i + 1}
               </span>
-              <span className="text-xs font-medium text-foreground">
+              <span className="text-xs sm:text-sm font-medium text-foreground">
                 {step.label}
               </span>
             </div>
 
-            <div className="space-y-2.5 pl-7">
+            <div className="space-y-2.5 sm:pl-2">
               {/* Description */}
               {step.description && (
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>
               )}
@@ -117,7 +117,7 @@ export function DerivationPane({
                 <div className="overflow-x-auto py-1 text-muted-foreground">
                   <RenderLatex
                     latex={`\\textcolor{#f59e0b}{${step.substituted}}`}
-                    className="text-xs w-max min-w-full"
+                    className="text-xs sm:text-sm w-max min-w-full"
                   />
                 </div>
               )}

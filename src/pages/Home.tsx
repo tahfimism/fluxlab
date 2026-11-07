@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
+import { RenderLatexText } from '@/components/RenderLatexText';
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -132,7 +133,7 @@ export default function Home() {
       </header>
 
       {/* Hero Section — Calm, Room to Breathe */}
-      <section className="min-h-[calc(100svh-3rem)] lg:h-[calc(100svh-3rem)] border-b border-border/50 px-6 sm:px-10 flex flex-col justify-center py-10 lg:py-16">
+      <section className="min-h-[calc(100svh-3rem)] border-b border-border/50 px-6 sm:px-10 flex flex-col justify-center py-10 lg:py-16">
         <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Column: Direct Technical Value */}
           <div className="lg:col-span-5 space-y-6">
@@ -172,181 +173,159 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-6 pt-6 border-t border-border/40 text-xs text-muted-foreground">
               <div>
                 <span className="font-mono font-medium text-foreground block text-base">{circuitList.length}</span>
-                <span className="text-[11px]">Topologies</span>
+                <span className="text-xs">Topologies</span>
               </div>
               <div>
                 <span className="font-mono font-medium text-foreground block text-base">Real-time</span>
-                <span className="text-[11px]">Bode & transients</span>
+                <span className="text-xs">Bode & transients</span>
               </div>
               <div>
                 <span className="font-mono font-medium text-foreground block text-base">Analytical</span>
-                <span className="text-[11px]">Symbolic KaTeX</span>
+                <span className="text-xs">Symbolic KaTeX</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Unified, Generous Instrument Canvas (No Nested Card Clutter) */}
+          {/* Right Column: Precision Calibrated Oscilloscope Instrument */}
           <div className="lg:col-span-7">
-            <div className="rounded-xl border border-border/60 bg-card/40 p-5 space-y-4 shadow-sm">
-              {/* Instrument Top Line */}
-              <div className="flex items-center justify-between pb-3 border-b border-border/40">
-                <div>
-                  <h2 className="text-xs font-medium text-foreground tracking-tight">
-                    Common-Emitter Amplifier Stage
-                  </h2>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Voltage-divider bias · 12V supply · 1 kHz test input
+            <div className="rounded-2xl border border-border/60 bg-card/40 p-6 sm:p-7 space-y-6 shadow-sm">
+              {/* Instrument Top Status Line */}
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-primary" />
+                    <h2 className="text-sm sm:text-base font-medium text-foreground tracking-tight">
+                      Common-Emitter Stage · Live Scope
+                    </h2>
+                  </div>
+                  <p className="text-xs text-muted-foreground pl-4">
+                    12V VCC <span className="text-border mx-1">/</span> 1 kHz test input <span className="text-border mx-1">/</span> β = 100
                   </p>
                 </div>
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded ${heroCalculations.statusClass}`}>
+                <span className={`text-xs font-mono px-2.5 py-1 rounded font-medium ${heroCalculations.statusClass}`}>
                   {heroCalculations.status}
                 </span>
               </div>
 
-              {/* Schematic + Waveform Side-by-Side on One Clean Canvas */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Clean Schematic */}
-                <div className="flex flex-col justify-between py-1">
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
-                    <span className="flex items-center gap-1.5 text-foreground">
-                      <Cpu className="w-3.5 h-3.5 text-primary" />
-                      Schematic
-                    </span>
-                    <span>β = 100</span>
-                  </div>
+              {/* Wide High-Resolution Oscilloscope CRT Screen */}
+              <div className="h-44 sm:h-52 rounded-xl bg-[#090b0e] border border-border/80 relative overflow-hidden flex items-center justify-center p-4">
+                {/* Graticule Background Grid */}
+                <svg viewBox="0 0 400 160" className="w-full h-full" fill="none">
+                  {/* Grid divisions (10 horiz x 8 vert) */}
+                  {[20, 40, 60, 80, 100, 120, 140].map((y) => (
+                    <line
+                      key={`y-${y}`}
+                      x1="0"
+                      y1={y}
+                      x2="400"
+                      y2={y}
+                      stroke={y === 80 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)"}
+                      strokeWidth={y === 80 ? "1.2" : "1"}
+                      strokeDasharray={y === 80 ? "3 3" : undefined}
+                    />
+                  ))}
+                  {[40, 80, 120, 160, 200, 240, 280, 320, 360].map((x) => (
+                    <line
+                      key={`x-${x}`}
+                      x1={x}
+                      y1="0"
+                      x2={x}
+                      y2="160"
+                      stroke={x === 200 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)"}
+                      strokeWidth={x === 200 ? "1.2" : "1"}
+                      strokeDasharray={x === 200 ? "3 3" : undefined}
+                    />
+                  ))}
 
-                  <div className="h-32 flex items-center justify-center my-2">
-                    <svg viewBox="0 0 200 120" className="w-full h-full" fill="none">
-                      {/* VCC rail */}
-                      <line x1="20" y1="15" x2="180" y2="15" stroke="#94a3b8" strokeWidth="1.2" />
-                      <circle cx="100" cy="15" r="2" fill="#10b981" />
-                      <text x="100" y="10" textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="monospace">VCC = 12V</text>
+                  {/* Channel 1: Vin (Dashed reference wave, 10 mV peak) */}
+                  <path
+                    d="M0 80 Q50 68, 100 80 T200 80 T300 80 T400 80"
+                    stroke="#64748b"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
 
-                      {/* R1 and RC */}
-                      <path d="M50 15 V30 L46 34 L54 38 L46 42 L54 46 L46 50 L50 54 V65" stroke="#10b981" strokeWidth="1.5" />
-                      <text x="18" y="45" fill="#10b981" fontSize="8" fontFamily="monospace" fontWeight="bold">R1={heroR1}k</text>
+                  {/* Channel 2: Vout (Amplified phosphor signal, inverted phase) */}
+                  {(() => {
+                    const maxWaveHeight = 65;
+                    const waveHeight = Math.min(maxWaveHeight, Math.max(3, (heroCalculations.voutPk / 1000) * 65));
+                    const yTop = 80 + waveHeight;
+                    return (
+                      <path
+                        d={`M0 80 Q50 ${yTop.toFixed(1)}, 100 80 T200 80 T300 80 T400 80`}
+                        stroke="#10b981"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        filter="drop-shadow(0 0 3px rgba(16,185,129,0.4))"
+                      />
+                    );
+                  })()}
+                </svg>
 
-                      <path d="M150 15 V30 L146 34 L154 38 L146 42 L154 46 L146 50 L150 54 V65" stroke="#64748b" strokeWidth="1.2" />
-                      <text x="160" y="45" fill="#94a3b8" fontSize="8" fontFamily="monospace">RC=2.2k</text>
-
-                      {/* Transistor */}
-                      <circle cx="150" cy="75" r="14" stroke="#10b981" strokeWidth="1.2" />
-                      <line x1="85" y1="75" x2="142" y2="75" stroke="#64748b" strokeWidth="1.2" />
-                      <line x1="142" y1="67" x2="142" y2="83" stroke="#10b981" strokeWidth="2" />
-                      <line x1="142" y1="70" x2="150" y2="65" stroke="#10b981" strokeWidth="1.2" />
-                      <line x1="142" y1="80" x2="150" y2="85" stroke="#10b981" strokeWidth="1.2" />
-                      <polygon points="150,85 145,83 147,79" fill="#10b981" />
-
-                      {/* R2 and RE */}
-                      <path d="M50 65 V72 L46 76 L54 80 L46 84 L54 88 L46 92 L50 96 V105" stroke="#64748b" strokeWidth="1.2" />
-                      <text x="25" y="85" fill="#94a3b8" fontSize="8" fontFamily="monospace">R2=10k</text>
-
-                      <path d="M150 85 V90 L146 94 L154 98 L146 102 L154 106 L146 110 L150 114 V120" stroke="#64748b" strokeWidth="1.2" />
-                      <text x="160" y="105" fill="#94a3b8" fontSize="8" fontFamily="monospace">RE=1k</text>
-                    </svg>
-                  </div>
-
-                  <div className="flex justify-between text-[11px] font-mono text-muted-foreground pt-1 border-t border-border/30">
-                    <span>Input: 10 mV</span>
-                    <span className="text-primary font-medium">Gain: {heroCalculations.av.toFixed(1)} V/V</span>
-                  </div>
+                {/* Scope Top Telemetry */}
+                <div className="absolute top-2.5 left-3 flex items-center gap-3 text-xs font-mono">
+                  <span className="text-muted-foreground">CH1: 10 mV/div</span>
+                  <span className="text-primary font-medium">CH2: 50 mV/div</span>
+                </div>
+                <div className="absolute top-2.5 right-3 text-xs font-mono text-muted-foreground">
+                  1.00 kHz · Sine
                 </div>
 
-                {/* Clean Oscilloscope */}
-                <div className="flex flex-col justify-between py-1">
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
-                    <span className="flex items-center gap-1.5 text-foreground">
-                      <Activity className="w-3.5 h-3.5 text-primary" />
-                      Oscilloscope
-                    </span>
-                    <span>1 kHz</span>
-                  </div>
-
-                  <div className="h-32 rounded bg-background/80 border border-border/50 relative overflow-hidden flex items-center justify-center p-2 my-2">
-                    <svg viewBox="0 0 160 80" className="w-full h-full" fill="none">
-                      {/* Grid */}
-                      <line x1="0" y1="20" x2="160" y2="20" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-                      <line x1="0" y1="40" x2="160" y2="40" stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="2 2" />
-                      <line x1="0" y1="60" x2="160" y2="60" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-                      <line x1="40" y1="0" x2="40" y2="80" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-                      <line x1="80" y1="0" x2="80" y2="80" stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="2 2" />
-                      <line x1="120" y1="0" x2="120" y2="80" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-
-                      {/* Vin: small reference wave */}
-                      <path
-                        d="M0 40 Q20 34, 40 40 T80 40 T120 40 T160 40"
-                        stroke="#64748b"
-                        strokeWidth="1.2"
-                        strokeDasharray="2 2"
-                      />
-
-                      {/* Vout: inverted amplified signal with height dynamically scaled */}
-                      {(() => {
-                        const maxWaveHeight = 32;
-                        const waveHeight = Math.min(maxWaveHeight, Math.max(2, (heroCalculations.voutPk / 1000) * 32));
-                        const yTop = 40 + waveHeight;
-                        return (
-                          <path
-                            d={`M0 40 Q20 ${yTop.toFixed(1)}, 40 40 T80 40 T120 40 T160 40`}
-                            stroke="#10b981"
-                            strokeWidth="2"
-                            className="transition-all duration-75"
-                          />
-                        );
-                      })()}
-                    </svg>
-
-                    <div className="absolute bottom-1.5 right-2.5 flex items-center gap-2 text-[9px] font-mono">
-                      <span className="text-muted-foreground/80">-- V_in</span>
-                      <span className="text-primary font-medium">― V_out</span>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between text-[11px] font-mono text-muted-foreground pt-1 border-t border-border/30">
-                    <span>V_in = 10 mV</span>
-                    <span className="text-primary font-medium">V_out = {heroCalculations.voutPk.toFixed(0)} mV</span>
-                  </div>
+                {/* Scope Bottom Telemetry */}
+                <div className="absolute bottom-2.5 left-3 flex items-center gap-3 text-xs font-mono">
+                  <span className="text-muted-foreground">V_in = 10 mV pk</span>
+                  <span className="text-primary font-medium">V_out = {heroCalculations.voutPk.toFixed(0)} mV pk</span>
+                </div>
+                <div className="absolute bottom-2.5 right-3 text-xs font-mono text-primary font-medium">
+                  Gain: {heroCalculations.av.toFixed(1)} V/V
                 </div>
               </div>
 
-              {/* Slider Control Row */}
-              <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-4">
-                <span className="text-xs font-mono text-foreground shrink-0">
-                  R₁ = {heroR1} kΩ
-                </span>
-                <div className="flex-1 max-w-xs">
+              {/* Lower Deck: Tactile Tuning Dial + DMM Readout Deck */}
+              <div className="pt-2 border-t border-border/40 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                {/* Tuning Dial */}
+                <div className="sm:col-span-6 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-foreground font-medium">Bias Resistor (R₁)</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-primary font-bold text-sm tabular-nums">{heroR1} kΩ</span>
+                      <button
+                        type="button"
+                        onClick={() => setHeroR1(47)}
+                        className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                        title="Reset to 47 kΩ default"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
                   <Slider
                     value={[heroR1]}
                     min={15}
                     max={100}
                     step={1}
                     onValueChange={(val) => setHeroR1(val[0])}
-                    className="cursor-pointer"
+                    className="cursor-pointer touch-none"
                   />
+                  <p className="text-xs text-muted-foreground leading-normal">
+                    Adjusts base current to swing the Q-point between cutoff and saturation
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setHeroR1(47)}
-                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors shrink-0"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
-              </div>
 
-              {/* Quiet In-Line Telemetry Values */}
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/30 text-xs font-mono">
-                <div>
-                  <span className="text-[10px] text-muted-foreground block font-sans">Collector V</span>
-                  <span className="text-foreground">V_CE = {heroCalculations.vce.toFixed(2)} V</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-muted-foreground block font-sans">Collector I</span>
-                  <span className="text-foreground">I_C = {heroCalculations.icMa.toFixed(3)} mA</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-muted-foreground block font-sans">Transconductance</span>
-                  <span className="text-primary">g_m = {heroCalculations.gmMs.toFixed(1)} mS</span>
+                {/* DMM Digital Telemetry Deck */}
+                <div className="sm:col-span-6 grid grid-cols-3 gap-2 p-3 rounded-lg bg-background/50 border border-border/50 text-center font-mono">
+                  <div>
+                    <span className="text-xs text-muted-foreground block font-sans">V_CE</span>
+                    <span className="text-xs font-medium text-foreground tabular-nums">{heroCalculations.vce.toFixed(2)} V</span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-muted-foreground block font-sans">I_C</span>
+                    <span className="text-xs font-medium text-foreground tabular-nums">{heroCalculations.icMa.toFixed(2)} mA</span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-muted-foreground block font-sans">g_m</span>
+                    <span className="text-xs font-medium text-primary tabular-nums">{heroCalculations.gmMs.toFixed(1)} mS</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -355,41 +334,41 @@ export default function Home() {
       </section>
 
       {/* Circuit Library Catalog Section */}
-      <section id="circuits" className="min-h-[100svh] py-14 px-6 sm:px-10 border-b border-border/50 flex flex-col justify-start">
-        <div className="max-w-6xl mx-auto w-full space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/50">
-            <div>
-              <h2 className="text-base font-medium text-foreground tracking-tight">
-                Circuit library
+      <section id="circuits" className="min-h-[100svh] py-16 sm:py-20 px-6 sm:px-10 border-b border-border/50 flex flex-col justify-start">
+        <div className="max-w-6xl mx-auto w-full space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-border/50">
+            <div className="space-y-1">
+              <h2 className="text-lg sm:text-xl font-medium text-foreground tracking-tight">
+                Circuit catalog
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Select a topology to launch interactive simulation and mathematical analysis
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
+                Select an analog topology to launch real-time simulation, parameter tuning, and step-by-step mathematical derivations
               </p>
             </div>
 
             <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Filter circuits by name or type..."
+                placeholder="Search topologies..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 pl-8 text-xs bg-card/40"
+                className="h-9 pl-8 text-xs bg-card/40 border-border/60"
               />
             </div>
           </div>
 
           {/* Clean Category Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`text-xs px-3 py-1 rounded transition-colors whitespace-nowrap ${
+              className={`text-xs px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                 selectedCategory === 'all'
-                  ? 'bg-secondary text-foreground font-medium'
+                  ? 'bg-secondary text-foreground font-medium border border-border/60'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              All ({circuitList.length})
+              All topologies ({circuitList.length})
             </button>
             {categories.map((cat) => {
               const count = circuitList.filter((c) => c.category === cat).length;
@@ -397,9 +376,9 @@ export default function Home() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`text-xs px-3 py-1 rounded transition-colors whitespace-nowrap ${
+                  className={`text-xs px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-secondary text-foreground font-medium'
+                      ? 'bg-secondary text-foreground font-medium border border-border/60'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -409,106 +388,130 @@ export default function Home() {
             })}
           </div>
 
-          {/* Circuits Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pt-2">
+          {/* Circuits Grid — Generous 3 Columns */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
             {filteredCircuits.map((circuit) => (
               <Link
                 key={circuit.id}
                 to={`/circuit/${circuit.id}`}
-                className="group p-4 rounded-lg border border-border/50 bg-card/40 hover:bg-card/80 hover:border-border transition-colors flex flex-col justify-between"
+                className="group p-6 rounded-xl border border-border/50 bg-card/30 hover:bg-card/70 hover:border-border transition-all duration-200 flex flex-col justify-between"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-muted-foreground px-1.5 py-0.5 rounded bg-secondary/50">
-                      {circuit.category.replace(/_/g, ' ')}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                <div className="space-y-3">
+                  <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                    {circuit.category.replace(/_/g, ' ')}
                   </div>
-                  <h3 className="text-xs font-medium text-foreground tracking-tight group-hover:text-primary transition-colors">
+                  <h3 className="text-base font-medium text-foreground group-hover:text-primary transition-colors">
                     {circuit.name}
                   </h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                     {circuit.description}
                   </p>
                 </div>
 
-                <div className="pt-3 mt-3 border-t border-border/30 flex items-center justify-between text-[11px] font-mono text-muted-foreground/75">
+                <div className="pt-5 mt-4 flex items-center justify-between text-xs font-mono text-muted-foreground border-t border-border/30">
                   <span>{circuit.componentCount ? `${circuit.componentCount} components` : 'Analog circuit'}</span>
-                  <span>{circuit.hasDcBias ? 'DC + AC' : 'AC only'}</span>
+                  <span className="px-2 py-0.5 rounded bg-secondary/50 text-foreground/80">
+                    {circuit.hasDcBias ? 'DC + AC' : 'AC only'}
+                  </span>
                 </div>
               </Link>
             ))}
           </div>
 
           {filteredCircuits.length === 0 && (
-            <div className="py-12 text-center text-xs text-muted-foreground border border-dashed border-border/50 rounded-lg">
+            <div className="py-16 text-center text-xs sm:text-sm text-muted-foreground border border-dashed border-border/50 rounded-xl">
               No circuit matched "{searchQuery}".
             </div>
           )}
         </div>
       </section>
 
-      {/* Calibrated Instrument Architecture Section */}
-      <section className="py-16 px-6 sm:px-10 border-b border-border/50 bg-card/10">
-        <div className="max-w-6xl mx-auto w-full space-y-8">
-          <div>
-            <h2 className="text-lg sm:text-xl font-medium tracking-tight text-foreground">
-              Calibrated instrument design for analog electronics
+      {/* Calibrated Instrument Architecture Section — Open Architectural Pillars */}
+      <section className="py-20 px-6 sm:px-10 border-b border-border/50 bg-card/5">
+        <div className="max-w-6xl mx-auto w-full space-y-12">
+          <div className="space-y-2">
+            <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
+              Engineered for rigorous circuit analysis
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              Engineered with physical component models, analytical symbolic equations, and interactive oscilloscopes.
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
+              Built from physical transistor equations, symbolic small-signal models, and interactive numerical solvers.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-lg border border-border/50 bg-card/40 space-y-2.5">
-              <div className="w-7 h-7 rounded bg-primary/10 flex items-center justify-center text-primary">
-                <Columns className="w-3.5 h-3.5" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+            {/* Pillar 1 */}
+            <div className="space-y-4">
+              <div className="border-t border-border/60 pt-4 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                <span>01 / INTERFACE</span>
+                <Columns className="w-4 h-4 text-primary" />
               </div>
-              <h3 className="text-xs font-medium text-foreground tracking-tight">
-                Dual-mode Workspace
+              <h3 className="text-base font-medium text-foreground">
+                Dual-mode Laboratory Workspace
               </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Toggle between a 3-pane resizable Workbench and focused single-tab views with zero chrome clutter.
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Toggle between focused channel tabs and a 3-pane resizable workbench. Every slider, probe, and graticule sits on a strict 4px grid with zero visual clutter.
               </p>
+              {/* Mini visual preview */}
+              <div className="p-3 rounded-lg bg-card/40 border border-border/50 font-mono text-xs text-muted-foreground flex items-center justify-between gap-1 overflow-x-auto hide-scrollbar">
+                <span className="px-2 py-1 rounded bg-secondary text-foreground font-medium text-xs">Schematic</span>
+                <span className="px-2 py-1 text-xs">Equations</span>
+                <span className="px-2 py-1 text-xs">Waveforms</span>
+                <span className="px-2 py-1 text-xs">Results</span>
+              </div>
             </div>
 
-            <div className="p-5 rounded-lg border border-border/50 bg-card/40 space-y-2.5">
-              <div className="w-7 h-7 rounded bg-primary/10 flex items-center justify-center text-primary">
-                <BookOpen className="w-3.5 h-3.5" />
+            {/* Pillar 2 */}
+            <div className="space-y-4">
+              <div className="border-t border-border/60 pt-4 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                <span>02 / MATHEMATICS</span>
+                <BookOpen className="w-4 h-4 text-primary" />
               </div>
-              <h3 className="text-xs font-medium text-foreground tracking-tight">
-                Step-by-Step KaTeX Derivations
+              <h3 className="text-base font-medium text-foreground">
+                Symbolic KaTeX Derivations
               </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Inspect Thévenin equivalents, transconductance formulas, and operating-point equations with live parameter values substituted.
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Inspect Thévenin equivalents, transconductance formulas, and operating-point equations with live parameter values substituted at every algebraic step.
               </p>
+              {/* Mini visual preview */}
+              <div className="p-3 rounded-lg bg-card/40 border border-border/50 text-center font-mono text-xs overflow-x-auto">
+                <RenderLatexText text="$$A_v = -g_m (R_C \parallel R_L) = -18.2\text{ V/V}$$" />
+              </div>
             </div>
 
-            <div className="p-5 rounded-lg border border-border/50 bg-card/40 space-y-2.5">
-              <div className="w-7 h-7 rounded bg-primary/10 flex items-center justify-center text-primary">
-                <LineChart className="w-3.5 h-3.5" />
+            {/* Pillar 3 */}
+            <div className="space-y-4">
+              <div className="border-t border-border/60 pt-4 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                <span>03 / SIMULATION</span>
+                <LineChart className="w-4 h-4 text-primary" />
               </div>
-              <h3 className="text-xs font-medium text-foreground tracking-tight">
-                Waveforms & Plotly Engine
+              <h3 className="text-base font-medium text-foreground">
+                Plotly AC & Transient Engine
               </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Study Bode magnitude, phase response, time-domain transient waveforms, and transistor I-V characteristic curves with interactive cursors.
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Study interactive Bode magnitude and phase responses, time-domain transient waveforms, and transistor output characteristics with calibrated cursors.
               </p>
+              {/* Mini visual preview */}
+              <div className="p-3 rounded-lg bg-card/40 border border-border/50 h-[52px] flex items-center justify-between px-4 font-mono text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <span className="text-foreground">f_c = 15.9 kHz</span>
+                </div>
+                <span className="text-muted-foreground">|H(f)| = 38.2 dB</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-6 px-6 sm:px-10 text-xs text-muted-foreground/75 border-t border-border/50 bg-background">
+      <footer className="py-6 px-6 sm:px-10 text-xs text-muted-foreground border-t border-border/50 bg-background">
         <div className="max-w-6xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">FluxLab</span>
-            <span className="text-border">·</span>
+            <span className="text-border mx-1">/</span>
             <span>Electronic Circuit Simulator</span>
           </div>
-          <span className="font-mono text-[11px]">Instruments-grade analog workbench</span>
+          <span className="font-mono text-xs">Instruments-grade analog workbench</span>
         </div>
       </footer>
     </div>

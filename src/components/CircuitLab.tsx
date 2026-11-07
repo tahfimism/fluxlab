@@ -43,19 +43,19 @@ function LeftPane({
 }: any) {
   return (
     <div className="h-full flex flex-col overflow-hidden bg-card/10">
-      {/* Calm, Relaxed Section Header */}
-      <div className="px-6 py-4 border-b border-border/40 shrink-0 bg-background/50">
-        <h2 className="text-sm font-medium text-foreground tracking-tight truncate">
+      {/* Calm Section Header */}
+      <div className="px-4 py-3 border-b border-border/40 shrink-0 bg-background/50">
+        <h2 className="text-xs sm:text-sm font-medium text-foreground truncate">
           {template.name}
         </h2>
-        <p className="text-xs text-muted-foreground truncate mt-1">
-          {template.components.length} components · {template.category.replace(/_/g, ' ')}
+        <p className="text-xs text-muted-foreground truncate mt-0.5">
+          {template.components.length} components <span className="text-border mx-1">/</span> {template.category.replace(/_/g, ' ')}
         </p>
       </div>
 
       {/* Component Parameters List */}
       <ScrollArea className="flex-1">
-        <div className="p-5">
+        <div className="p-3 sm:p-4">
           <ControlPanel
             components={template.components}
             params={params}
@@ -136,9 +136,9 @@ function TabNavBar({
   }, [isMobile]);
 
   return (
-    <nav className="h-12 border-b border-border/50 px-6 sm:px-8 flex items-center justify-between bg-background shrink-0 z-10">
-      {/* Calm, Relaxed Tab Links with Generous Gap */}
-      <div className="flex items-center gap-7 sm:gap-9 overflow-x-auto hide-scrollbar h-full">
+    <nav className="h-12 border-b border-border/50 px-3 sm:px-8 flex items-center justify-between bg-background shrink-0 z-10">
+      {/* Calm Tab Links with Responsive Spacing */}
+      <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto hide-scrollbar h-full">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
@@ -147,7 +147,7 @@ function TabNavBar({
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`h-full text-xs sm:text-sm transition-colors relative flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`h-full text-xs sm:text-sm transition-colors relative flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer px-1 focus-visible:outline-none focus-visible:text-foreground ${
                 isActive
                   ? 'text-foreground font-medium'
                   : 'text-muted-foreground hover:text-foreground font-normal'

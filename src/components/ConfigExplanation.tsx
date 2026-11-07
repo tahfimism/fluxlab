@@ -16,25 +16,30 @@ export function ConfigExplanation({ sections, circuitName }: ConfigExplanationPr
   if (!sections || sections.length === 0) return null;
 
   return (
-    <div className="flex flex-col h-full bg-background p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto w-full">
-      <div className="flex items-center gap-2 pb-3 border-b border-border/60">
-        <BookOpen className="w-4 h-4 text-primary" />
-        <h2 className="text-sm font-medium text-foreground tracking-tight">
-          {circuitName} circuit guide
-        </h2>
+    <div className="flex flex-col h-full bg-background p-4 sm:p-6 lg:p-8 space-y-6 max-w-3xl mx-auto w-full">
+      <div className="flex items-center gap-2.5 pb-3 border-b border-border/60">
+        <BookOpen className="w-4 h-4 text-primary shrink-0" />
+        <div>
+          <h2 className="text-sm font-medium text-foreground">
+            {circuitName} circuit guide
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Operational theory, biasing principles, and small-signal model behavior
+          </p>
+        </div>
       </div>
 
       <div className="space-y-4">
         {sections.map((section, i) => (
-          <AppCard key={i} className="p-4 sm:p-5 bg-card/60 border-border/60 hover:border-border transition-colors">
-            <h3 className="text-xs font-medium text-foreground tracking-tight mb-2 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              {section.title}
+          <div key={i} className="p-5 rounded-lg bg-card/40 border border-border/50 space-y-2">
+            <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+              <span>{section.title}</span>
             </h3>
-            <div className="text-xs text-muted-foreground leading-relaxed">
+            <div className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-3.5">
               <RenderLatexText text={section.content} />
             </div>
-          </AppCard>
+          </div>
         ))}
       </div>
     </div>

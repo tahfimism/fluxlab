@@ -23,18 +23,18 @@ export function MetricCard({ label, value, unit, description, className, highlig
       {highlight && (
         <div className="absolute top-0 left-0 bottom-0 w-0.5 bg-primary" />
       )}
-      <AppCardContent className="p-3 flex flex-col justify-between h-full gap-1">
+      <AppCardContent className="p-3.5 flex flex-col justify-between h-full gap-1.5">
         <div className="flex items-center justify-between gap-1">
-          <span className="text-xs font-medium text-muted-foreground tracking-tight">
+          <span className="text-xs font-medium text-muted-foreground font-mono">
             {label}
           </span>
           {highlight && (
-            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
           )}
         </div>
 
-        <div className="flex items-baseline gap-1 font-mono">
-          <span className="text-base font-medium tracking-tight text-foreground tabular-nums">
+        <div className="flex items-baseline gap-1.5 font-mono">
+          <span className="text-base font-medium text-foreground tabular-nums">
             {value}
           </span>
           <span className="text-xs font-normal text-muted-foreground">
@@ -43,7 +43,7 @@ export function MetricCard({ label, value, unit, description, className, highlig
         </div>
 
         {description && (
-          <p className="text-[11px] text-muted-foreground/75 truncate mt-0.5" title={description}>
+          <p className="text-xs text-muted-foreground truncate mt-0.5" title={description}>
             {description}
           </p>
         )}

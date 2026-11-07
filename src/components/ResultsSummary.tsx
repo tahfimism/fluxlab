@@ -89,11 +89,11 @@ function ResultBlock({
   if (entries.length === 0) return null;
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-xs font-medium text-foreground tracking-tight">
+    <div className="space-y-3">
+      <h3 className="text-xs sm:text-sm font-medium text-foreground">
         {title}
       </h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
         {entries.map(([key, rawVal]) => {
           const meta = METRIC_DEFS[key] || { symbol: key, name: key, unit: '' };
           const { value, unit } = formatDisplayValue(key, rawVal);

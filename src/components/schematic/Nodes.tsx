@@ -5,7 +5,7 @@ import { Handle, Position, NodeProps } from '@xyflow/react';
 const COMPONENT_STROKE = '#10b981'; // Phosphor green
 const WIRE_STROKE = '#cbd5e1';      // Wire slate
 const HANDLE_CLASS = 'w-2 h-2 !bg-primary !border-none rounded-full opacity-70 hover:opacity-100 transition-opacity';
-const LABEL_CLASS = 'text-[11px] font-mono font-medium text-foreground bg-secondary/90 border border-border/70 px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap z-10';
+const LABEL_CLASS = 'text-xs font-mono font-medium text-foreground bg-secondary/95 border border-border/70 px-2 py-0.5 rounded whitespace-nowrap z-10';
 
 export function ResistorNode({ data }: NodeProps) {
   const isVertical = data.direction === 'vertical';

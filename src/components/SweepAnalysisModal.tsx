@@ -81,9 +81,9 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
           </TabsList>
 
           <TabsContent value="sweep" className="space-y-4 pt-2">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] text-muted-foreground font-medium">Metric</label>
+                <label className="text-xs text-muted-foreground font-medium">Metric</label>
                 <Select value={metric} onValueChange={setMetric}>
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="Select metric" />
@@ -99,7 +99,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground font-medium">Parameter</label>
+                <label className="text-xs text-muted-foreground font-medium">Parameter</label>
                 <Select value={param} onValueChange={setParam}>
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="Parameter" />
@@ -115,7 +115,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground font-medium">Range [Min, Max]</label>
+                <label className="text-xs text-muted-foreground font-medium">Range [Min, Max]</label>
                 <div className="flex gap-1.5">
                   <Input
                     type="number"
@@ -135,7 +135,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
               </div>
 
               <div>
-                <Button onClick={handleSweep} size="sm" className="h-8 w-full text-xs gap-1.5">
+                <Button onClick={handleSweep} size="sm" className="h-8 w-full text-xs gap-1.5 font-normal">
                   <Play className="w-3.5 h-3.5" />
                   Run sweep
                 </Button>
@@ -175,9 +175,9 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
           </TabsContent>
 
           <TabsContent value="montecarlo" className="space-y-4 pt-2">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[11px] text-muted-foreground font-medium">Metric</label>
+                <label className="text-xs text-muted-foreground font-medium">Metric</label>
                 <Select value={metric} onValueChange={setMetric}>
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue placeholder="Select metric" />
@@ -193,7 +193,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground font-medium">Tolerance (±%)</label>
+                <label className="text-xs text-muted-foreground font-medium">Tolerance (±%)</label>
                 <Input
                   type="number"
                   value={tolerance}
@@ -203,7 +203,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
               </div>
 
               <div>
-                <Button onClick={handleMonteCarlo} size="sm" className="h-8 w-full text-xs gap-1.5">
+                <Button onClick={handleMonteCarlo} size="sm" className="h-8 w-full text-xs gap-1.5 font-normal">
                   <Play className="w-3.5 h-3.5" />
                   Simulate
                 </Button>

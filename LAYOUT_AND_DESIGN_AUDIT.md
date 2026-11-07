@@ -306,3 +306,8 @@ FluxLab Application Structure
    - Resolve `Home.tsx` fixed height overflow on 1366x768 / 1440x900 screens.
    - Set `scrollZoom: false` on inline Plotly charts in `PlotPane.tsx`.
    - Update `NotFound.tsx` copy and background styling to match the rest of the application.
+
+4. **Sprint 4: Homepage Cards Deepthink & Breathing Room Pass (Completed)**
+   - **Hero Instrument Workbench:** Removed squashed side-by-side SVG cards. Integrated into a singular full-width CRT oscilloscope viewport with authentic phosphor glow and graticule grid, accompanied by an open horizontal telemetry deck.
+   - **Circuit Catalog (`#circuits`):** Transitioned from cramped 4-column layout (`xl:grid-cols-4 gap-3.5`) with 20 noisy arrows and dividers to a spacious 3-column architectural catalog (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`) featuring 24px padding (`p-6`), uppercase monospace category tags, and unboxed technical specs.
+   - **Architecture Feature Pillars:** Eliminated cookie-cutter SaaS cards (icon inside rounded square + border box). Replaced with 3 airy, open engineering pillars (`01 / INTERFACE`, `02 / MATHEMATICS`, `03 / SIMULATION`) with live KaTeX derivations and graticule frequency diagrams.

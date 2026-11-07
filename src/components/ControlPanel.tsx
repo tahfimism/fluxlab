@@ -59,8 +59,8 @@ export function ControlPanel({
 
   return (
     <div className="space-y-3">
-      {/* Standard E-Series Mode Card */}
-      <AppCard className="p-3 bg-secondary/30 border-border/70">
+      {/* Standard E-Series Decade Mode */}
+      <div className="p-3 rounded-lg bg-secondary/30 border border-border/60">
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
             <Label
@@ -69,7 +69,7 @@ export function ControlPanel({
             >
               Standard E-series values
             </Label>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Snap resistors and capacitors to standard E12/E24 decades
             </p>
           </div>
@@ -80,10 +80,10 @@ export function ControlPanel({
             className="data-[state=checked]:bg-primary shrink-0"
           />
         </div>
-      </AppCard>
+      </div>
 
-      {/* Component Parameter Sliders */}
-      <div className="space-y-2">
+      {/* Component Parameter Sliders — Unified Instrument Panel */}
+      <div className="rounded-lg border border-border/60 bg-card/40 divide-y divide-border/40 overflow-hidden">
         {components.map((comp) => {
           const isOptional = comp.optional;
           const isEnabled = !isOptional || options[comp.id] !== false;
@@ -91,30 +91,26 @@ export function ControlPanel({
           const hasInsights = insights && insights.some((r) => r.paramId === comp.id);
 
           return (
-            <AppCard
+            <div
               key={comp.id}
               className={cn(
-                'p-3 transition-colors border-border/60 bg-card/60 relative overflow-hidden',
-                isActive && 'border-primary/50 bg-secondary/50',
-                !isEnabled && 'opacity-60 bg-background/50'
+                'p-3 transition-colors relative',
+                isActive ? 'bg-secondary/40 border-l-2 border-l-primary' : 'border-l-2 border-l-transparent hover:bg-card/70',
+                !isEnabled && 'opacity-50 bg-background/30'
               )}
             >
-              {isActive && (
-                <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary" />
-              )}
-
               <div className="flex flex-col gap-2">
                 {isOptional && (
-                  <div className="flex items-center justify-between pb-1.5 border-b border-border/40 text-xs">
-                    <span className="text-[11px] text-muted-foreground font-mono">
-                      {isEnabled ? 'Component enabled' : 'Component bypassed'}
+                  <div className="flex items-center justify-between pb-1.5 border-b border-border/30 text-xs">
+                    <span className="text-xs text-muted-foreground font-mono">
+                      {isEnabled ? 'In circuit' : 'Bypassed'}
                     </span>
                     <div className="flex items-center gap-2">
                       <Label
                         htmlFor={`toggle-${comp.id}`}
-                        className="text-[11px] text-muted-foreground cursor-pointer"
+                        className="text-xs text-muted-foreground cursor-pointer"
                       >
-                        {isEnabled ? 'In circuit' : 'Bypassed'}
+                        {isEnabled ? 'Active' : 'Bypass'}
                       </Label>
                       <Switch
                         id={`toggle-${comp.id}`}
@@ -143,7 +139,7 @@ export function ControlPanel({
                   />
                 </div>
               </div>
-            </AppCard>
+            </div>
           );
         })}
       </div>

@@ -111,7 +111,7 @@ export function PlotPane({
     return { freqs, mag, phase };
   }, [deferredFreqResponse]);
 
-  const plotConfig: Partial<Plotly.Config> = { displayModeBar: false, responsive: true };
+  const plotConfig: Partial<Plotly.Config> = { displayModeBar: false, responsive: true, scrollZoom: false };
 
   const bodeMagData = [
     {
@@ -170,8 +170,8 @@ export function PlotPane({
       type: 'scatter' as const,
       mode: 'lines' as const,
       line: {
-        color: `hsl(${200 + i * 25}, 70%, ${50 + i * 4}%)`,
-        width: 1.5,
+        color: `hsl(160, 65%, ${32 + Math.min(45, i * 6)}%)`,
+        width: i === deferredIcVceCurves.length - 1 ? 2 : 1.4,
       },
       name: `I_B = ${curve[0]?.Ib?.toFixed(0)} µA`,
     })),
@@ -504,15 +504,15 @@ export function PlotPane({
           <Dialog open={expandedPlot !== null} onOpenChange={(open) => !open && setExpandedPlot(null)}>
             <DialogContent className="max-w-[90vw] w-[1200px] h-[85vh] bg-card border-border text-foreground flex flex-col">
               <DialogHeader>
-                <div className="flex items-center justify-between pr-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8">
                   <DialogTitle className="text-sm font-medium text-foreground">
                     {expandedPlot?.title}
                   </DialogTitle>
                   {expandedPlot?.title?.includes('Transient') && (
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-3">
                       {oscilloscopeMode && (
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="flex items-center gap-1.5">
                             <span className="text-xs text-muted-foreground font-mono">Time/div</span>
                             <Select value={timePerDiv.toString()} onValueChange={(v) => setTimePerDiv(Number(v))}>
                               <SelectTrigger className="h-7 w-[84px] text-xs font-mono">
@@ -528,7 +528,7 @@ export function PlotPane({
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <span className="text-xs text-muted-foreground font-mono">Volts/div</span>
                             <Select value={voltsPerDiv.toString()} onValueChange={(v) => setVoltsPerDiv(Number(v))}>
                               <SelectTrigger className="h-7 w-[84px] text-xs font-mono">
