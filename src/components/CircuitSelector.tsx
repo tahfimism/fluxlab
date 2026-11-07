@@ -3,7 +3,7 @@ import { circuitList } from '@/circuits';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Button } from '@/components/ui/button';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown, Cpu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface CircuitSelectorProps {
@@ -14,7 +14,18 @@ interface CircuitSelectorProps {
 export function CircuitSelector({ circuitId, onChange }: CircuitSelectorProps) {
   const [open, setOpen] = React.useState(false);
 
-  const selectedCircuit = circuitList.find(c => c.id === circuitId);
+  const selectedCircuit = circuitList.find((c) => c.id === circuitId);
+
+  // Group circuits by category
+  const categories = React.useMemo(() => {
+    const map = new Map<string, typeof circuitList>();
+    circuitList.forEach((c) => {
+      const list = map.get(c.category) || [];
+      list.push(c);
+      map.set(c.category, list);
+    });
+    return Array.from(map.entries());
+  }, []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -23,43 +34,49 @@ export function CircuitSelector({ circuitId, onChange }: CircuitSelectorProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full sm:w-64 h-8 justify-between text-xs font-mono bg-surface border-border text-left px-3 hover:bg-muted/50 transition-colors"
+          className="w-full sm:w-64 h-8 justify-between text-xs font-normal bg-card/60 border-border text-left px-2.5 hover:bg-secondary/60 hover:text-foreground transition-colors"
         >
-          <span className="truncate">
-            {selectedCircuit ? selectedCircuit.name : "Select circuit..."}
-          </span>
-          <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+          <div className="flex items-center gap-2 truncate">
+            <Cpu className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span className="truncate">
+              {selectedCircuit ? selectedCircuit.name : 'Select circuit...'}
+            </span>
+          </div>
+          <ChevronsUpDown className="ml-1.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0 bg-card border-border shadow-md" align="start">
+      <PopoverContent className="w-[320px] p-0 bg-card border-border shadow-lg" align="start">
         <Command className="bg-transparent">
-          <CommandInput placeholder="Search circuits..." className="h-9 text-xs font-mono" />
-          <CommandList className="max-h-[300px] overflow-y-auto">
-            <CommandEmpty className="py-6 text-center text-sm font-sans text-muted-foreground">No circuit found.</CommandEmpty>
-            <CommandGroup>
-              {circuitList.map((c) => (
-                <CommandItem
-                  key={c.id}
-                  value={c.name} // Search matches on name
-                  onSelect={() => {
-                    onChange(c.id);
-                    setOpen(false);
-                  }}
-                  className="text-xs font-mono py-2 cursor-pointer aria-selected:bg-primary/10"
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-3.5 w-3.5 shrink-0 text-primary",
-                      circuitId === c.id ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <span className="truncate text-foreground font-semibold">{c.name}</span>
-                    <span className="text-[10px] text-muted-foreground truncate uppercase tracking-widest">{c.category}</span>
-                  </div>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+          <CommandInput placeholder="Search circuits..." className="h-9 text-xs" />
+          <CommandList className="max-h-[320px] overflow-y-auto">
+            <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">
+              No matching circuit found.
+            </CommandEmpty>
+            {categories.map(([category, circuits]) => (
+              <CommandGroup key={category} heading={category.replace(/_/g, ' ')}>
+                {circuits.map((c) => (
+                  <CommandItem
+                    key={c.id}
+                    value={c.name}
+                    onSelect={() => {
+                      onChange(c.id);
+                      setOpen(false);
+                    }}
+                    className="text-xs py-2 cursor-pointer aria-selected:bg-secondary/70 flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Check
+                        className={cn(
+                          'h-3.5 w-3.5 shrink-0 text-primary',
+                          circuitId === c.id ? 'opacity-100' : 'opacity-0'
+                        )}
+                      />
+                      <span className="truncate text-foreground font-normal">{c.name}</span>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
           </CommandList>
         </Command>
       </PopoverContent>

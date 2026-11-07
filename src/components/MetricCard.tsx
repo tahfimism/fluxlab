@@ -15,28 +15,35 @@ export function MetricCard({ label, value, unit, description, className, highlig
   return (
     <AppCard
       className={cn(
-        'transition-colors duration-200 bg-card/50 hover:bg-card border-border/40 overflow-hidden relative group rounded-md',
-        highlight && 'border-primary/40 shadow-[0_0_10px_-4px_rgba(255,255,255,0.05)] bg-primary/5',
+        'transition-colors bg-card/60 hover:bg-card border-border/60 overflow-hidden relative rounded-lg',
+        highlight && 'border-primary/50 bg-secondary/40',
         className
       )}
     >
       {highlight && (
-        <div className="absolute top-0 left-0 w-0.5 h-full bg-primary/80" />
+        <div className="absolute top-0 left-0 bottom-0 w-0.5 bg-primary" />
       )}
-      <AppCardContent className="p-2.5 flex flex-col justify-center h-full gap-0.5">
-        <p className="text-[10px] font-semibold text-muted-foreground font-sans uppercase tracking-widest mb-0.5">
-          {label}
-        </p>
+      <AppCardContent className="p-3 flex flex-col justify-between h-full gap-1">
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-xs font-medium text-muted-foreground tracking-tight">
+            {label}
+          </span>
+          {highlight && (
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+          )}
+        </div>
+
         <div className="flex items-baseline gap-1 font-mono">
-          <span className="text-base font-bold tracking-tight text-foreground">
+          <span className="text-base font-medium tracking-tight text-foreground tabular-nums">
             {value}
           </span>
-          <span className="text-xs font-medium text-muted-foreground/80">
+          <span className="text-xs font-normal text-muted-foreground">
             {unit}
           </span>
         </div>
+
         {description && (
-          <p className="text-[9px] text-muted-foreground/60 leading-none mt-0.5 font-sans truncate">
+          <p className="text-[11px] text-muted-foreground/75 truncate mt-0.5" title={description}>
             {description}
           </p>
         )}

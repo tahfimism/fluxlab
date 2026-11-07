@@ -1,9 +1,8 @@
 import * as React from 'react';
 import katex from 'katex';
 import { DerivationStep } from '@/types/circuit';
-import { Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { InteractiveSchematic } from './InteractiveSchematic';
+import { Sigma } from 'lucide-react';
 
 interface DerivationPaneProps {
   steps: DerivationStep[];
@@ -13,10 +12,21 @@ interface DerivationPaneProps {
   params?: Record<string, number>;
 }
 
-function RenderLatex({ latex, className = '', onMouseOver, onMouseOut, highlight }: { latex: string; className?: string; onMouseOver?: (e: any) => void; onMouseOut?: () => void; highlight?: boolean }) {
+function RenderLatex({
+  latex,
+  className = '',
+  onMouseOver,
+  onMouseOut,
+  highlight,
+}: {
+  latex: string;
+  className?: string;
+  onMouseOver?: (e: any) => void;
+  onMouseOut?: () => void;
+  highlight?: boolean;
+}) {
   const html = React.useMemo(() => {
     try {
-      // Force text color based on highlight flag for final results
       const content = highlight ? `\\textcolor{#10b981}{${latex}}` : latex;
       return katex.renderToString(content, { throwOnError: false, displayMode: true, trust: true });
     } catch {
@@ -24,15 +34,26 @@ function RenderLatex({ latex, className = '', onMouseOver, onMouseOut, highlight
     }
   }, [latex, highlight]);
 
-  return <div className={cn("overflow-x-auto", className)} dangerouslySetInnerHTML={{ __html: html }} onMouseOver={onMouseOver} onMouseOut={onMouseOut} />;
+  return (
+    <div
+      className={cn("overflow-x-auto", className)}
+      dangerouslySetInnerHTML={{ __html: html }}
+      onMouseOver={onMouseOver}
+      onMouseOut={onMouseOut}
+    />
+  );
 }
 
-export function DerivationPane({ steps, lastChanged, setActiveComponent, circuitId, params }: DerivationPaneProps) {
+export function DerivationPane({
+  steps,
+  lastChanged,
+  setActiveComponent,
+}: DerivationPaneProps) {
   const handleMouseOver = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!setActiveComponent) return;
     const target = e.target as HTMLElement;
     if (target.textContent) {
-      const match = target.textContent.match(/\b(R[1-9]|C[1-9]|RC|RE|RB|VCC)\b/);
+      const match = target.textContent.match(/\b(R[1-9]|C[1-9]|RC|RE|RB|RL|VCC)\b/);
       if (match) {
         setActiveComponent(match[1]);
       }
@@ -44,57 +65,71 @@ export function DerivationPane({ steps, lastChanged, setActiveComponent, circuit
   };
 
   return (
-    <div className="space-y-6 p-4 max-w-3xl mx-auto bg-background">
-      <div className="flex items-center justify-between mb-4 pb-2 border-b border-border/30">
-        <h2 className="text-base font-sans font-semibold text-foreground tracking-tight">
-          Derivation Analysis
-        </h2>
+    <div className="space-y-6 p-4 sm:p-6 max-w-3xl mx-auto">
+      <div className="flex items-center justify-between pb-3 border-b border-border/60">
+        <div>
+          <h2 className="text-sm font-medium text-foreground tracking-tight flex items-center gap-2">
+            <Sigma className="w-4 h-4 text-primary" />
+            Mathematical derivation
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Step-by-step analytical equations with active component parameter substitutions
+          </p>
+        </div>
       </div>
 
-
-      <div className="space-y-8">
+      <div className="space-y-4">
         {steps.map((step, i) => (
-          <div key={i} className="space-y-3">
-            <div className="flex items-baseline gap-2">
-              <span className="text-xs font-mono font-bold text-muted-foreground/50">
-                {i + 1}.
+          <div
+            key={i}
+            className="p-4 rounded-lg border border-border/60 bg-card/40 space-y-3 transition-colors"
+          >
+            {/* Step header */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-mono font-medium text-muted-foreground px-1.5 py-0.5 rounded bg-secondary/50">
+                {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="text-sm font-sans font-medium text-foreground">
+              <span className="text-xs font-medium text-foreground">
                 {step.label}
               </span>
             </div>
 
-            <div className="pl-6 space-y-2">
-              {/* Explanation (Always Visible) */}
+            <div className="space-y-2.5 pl-7">
+              {/* Description */}
               {step.description && (
-                <p className="text-xs font-sans text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3 mb-2">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>
               )}
 
-              {/* Mathematical Equation */}
-              <div className="overflow-x-auto flex py-1">
-                 <RenderLatex latex={step.latex} className="text-base w-max min-w-full" onMouseOver={handleMouseOver} onMouseOut={handleMouseOut} />
+              {/* Symbolic formula */}
+              <div className="overflow-x-auto py-1">
+                <RenderLatex
+                  latex={step.latex}
+                  className="text-sm w-max min-w-full text-foreground"
+                  onMouseOver={handleMouseOver}
+                  onMouseOut={handleMouseOut}
+                />
               </div>
 
               {/* Substituted values */}
               {step.substituted && (
-                <div className="overflow-x-auto flex py-1 text-muted-foreground/80">
+                <div className="overflow-x-auto py-1 text-muted-foreground">
                   <RenderLatex
-                    latex={`\\textcolor{#d97706}{${step.substituted}}`}
-                    className="text-sm w-max min-w-full"
+                    latex={`\\textcolor{#f59e0b}{${step.substituted}}`}
+                    className="text-xs w-max min-w-full"
                   />
                 </div>
               )}
 
-              {/* Final Result for this step */}
+              {/* Computed result */}
               {step.result && (
-                <div className="flex mt-1">
-                  <div className="inline-block border-l-2 border-primary/50 bg-primary/5 rounded-r-sm w-fit">
+                <div className="pt-1">
+                  <div className="inline-flex items-center px-3 py-1 rounded bg-secondary/60 border border-primary/30">
                     <RenderLatex
                       latex={step.result}
                       highlight={true}
-                      className="text-base font-medium py-1 px-3"
+                      className="text-sm font-medium"
                     />
                   </div>
                 </div>

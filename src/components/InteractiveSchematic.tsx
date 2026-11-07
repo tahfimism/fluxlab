@@ -14,26 +14,34 @@ export function InteractiveSchematic({ circuitId, params, activeComponent }: Int
   const { nodes, edges } = useMemo(() => {
     const schematic = getSchematicForCircuit(circuitId, params);
     if (activeComponent) {
-      schematic.nodes = schematic.nodes.map(n => ({
+      schematic.nodes = schematic.nodes.map((n) => ({
         ...n,
-        style: n.id === activeComponent ? { ...n.style, border: '2px solid #FFD700', borderRadius: '4px', boxShadow: '0 0 10px #FFD700' } : n.style
+        style:
+          n.id === activeComponent
+            ? {
+                ...n.style,
+                border: '1.5px solid hsl(var(--primary))',
+                borderRadius: '6px',
+                backgroundColor: 'hsl(var(--primary) / 0.08)',
+              }
+            : n.style,
       }));
     }
     return schematic;
   }, [circuitId, params, activeComponent]);
 
   return (
-    <div style={{ width: '100%', height: '100%' }}>
+    <div className="w-full h-full relative bg-background">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={schematicNodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.25 }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background gap={12} size={1} color="#2A2A2D" />
-        <Controls showInteractive={false} />
+        <Background gap={16} size={1} color="hsl(var(--border) / 0.6)" />
+        <Controls showInteractive={false} className="!m-2" />
       </ReactFlow>
     </div>
   );

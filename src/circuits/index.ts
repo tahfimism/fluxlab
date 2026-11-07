@@ -33,4 +33,6 @@ export const circuitList = Object.values(circuits).map(c => ({
   name: c.template.name,
   category: c.template.category,
   description: c.template.description,
+  componentCount: c.template.components?.length || 0,
+  hasDcBias: !!c.template.analysis?.dc_bias,
 }));

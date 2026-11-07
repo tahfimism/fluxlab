@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { formatEngineering } from '@/lib/utils';
+import { HelpCircle } from 'lucide-react';
 
 export interface ParameterInputProps {
   label: string;
@@ -57,36 +57,46 @@ export function ParameterInput({
   };
 
   return (
-    <div className={cn("space-y-1.5", className)}>
-      <div className="flex items-center justify-between">
-        <label
-          className="text-[11px] font-bold cursor-pointer hover:text-primary transition-colors flex items-center gap-1.5"
-          onClick={infoClick}
-        >
-          {label}
-        </label>
-        <div className="flex items-center gap-1">
+    <div className={cn("space-y-2", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <label
+            className={cn(
+              "text-xs font-medium text-foreground tracking-tight select-none",
+              infoClick && "cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+            )}
+            onClick={infoClick}
+          >
+            <span>{label}</span>
+            {infoClick && (
+              <HelpCircle className="w-3 h-3 text-muted-foreground/60 hover:text-primary transition-colors shrink-0" />
+            )}
+          </label>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
           <Input
             type="text"
             value={inputValue}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            className="h-6 w-16 text-right font-mono text-[11px] bg-card border-border/50 px-1.5 py-0.5 focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
+            className="h-7 w-20 text-right font-mono text-xs tabular-nums bg-background/80 border-border px-2 py-1 rounded focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary"
           />
-          <span className="text-[10px] font-mono text-muted-foreground w-6">{unit}</span>
+          <span className="text-xs font-mono text-muted-foreground w-7 shrink-0 text-left">
+            {unit}
+          </span>
         </div>
       </div>
-      <div className="flex items-center px-1">
-        <div className="flex-1">
-          <Slider
-            value={[value]}
-            min={min}
-            max={max}
-            step={step}
-            onValueChange={(vals) => onChange(vals[0])}
-            className="py-1 cursor-grab active:cursor-grabbing"
-          />
-        </div>
+
+      <div className="px-0.5">
+        <Slider
+          value={[value]}
+          min={min}
+          max={max}
+          step={step}
+          onValueChange={(vals) => onChange(vals[0])}
+          className="cursor-grab active:cursor-grabbing py-1"
+        />
       </div>
     </div>
   );

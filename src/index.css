@@ -3,61 +3,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Red Sky Circuit Lab — Dark aerospace design system. All colors HSL. */
+/* FluxLab — Calibrated Instrument Design System */
 
 @layer base {
   :root {
-    /* Dark-only app — root IS dark */
-    /* Background: #0f172a (Slate 900) */
-    --background: 222 47% 11%;
-    /* Foreground: #f8fafc (Slate 50) */
-    --foreground: 210 40% 98%;
+    /* Dark instrument console palette */
+    --background: 220 16% 8%;         /* #111317 */
+    --foreground: 215 20% 95%;        /* #f0f2f5 */
 
-    /* Panels: #1f2937 (Gray 800) */
-    --card: 215 28% 17%;
-    --card-foreground: 210 40% 98%;
+    --card: 220 16% 11%;              /* #16181f */
+    --card-foreground: 215 20% 95%;
 
-    --popover: 215 28% 17%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 220 16% 11%;
+    --popover-foreground: 215 20% 95%;
 
-    /* Primary/Accent: Soft green (Emerald 400) - valid states */
-    --primary: 158 64% 52%;
-    --primary-foreground: 222 47% 11%;
+    /* Primary Accent: Precision Signal Green (phosphor-inspired, calibrated) */
+    --primary: 160 84% 39%;           /* #10b981 */
+    --primary-foreground: 220 16% 8%;
 
-    /* Structural secondary: #374151 (Gray 700) */
-    --secondary: 215 19% 27%;
-    --secondary-foreground: 210 40% 98%;
+    /* Structural surfaces and muted elements */
+    --secondary: 220 14% 16%;         /* #21242d */
+    --secondary-foreground: 215 20% 95%;
 
-    --muted: 215 19% 27%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 220 14% 15%;             /* #1f222a */
+    --muted-foreground: 218 12% 62%;  /* #959caa */
 
-    /* Cyan Accent */
-    --accent: 189 94% 43%;
-    --accent-foreground: 222 47% 11%;
+    /* Secondary Accent: Calibrated Instrument Amber */
+    --accent: 38 92% 50%;             /* #f59e0b */
+    --accent-foreground: 220 16% 8%;
 
-    /* Amber (Warning) */
-    --destructive: 38 92% 50%;
-    --destructive-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;          /* #ef4444 */
+    --destructive-foreground: 215 20% 95%;
 
-    --border: 215 19% 27%;
-    --input: 215 19% 27%;
-    --ring: 158 64% 52%;
+    --border: 220 14% 18%;            /* hairline border at ~8-10% visual weight */
+    --input: 220 14% 18%;
+    --ring: 160 84% 39%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;                 /* 8px base */
 
-    /* Custom tokens */
-    --highlight: 38 92% 50%;
-    --surface: 215 28% 17%;
-    --grid: 215 19% 27%;
+    --surface: 220 16% 11%;
+    --grid: 220 14% 16%;
 
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 158 64% 52%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 215 19% 27%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 215 19% 27%;
-    --sidebar-ring: 158 64% 52%;
+    --sidebar-background: 220 18% 6%; /* #0c0e11 - deeper surface for navigation */
+    --sidebar-foreground: 215 20% 95%;
+    --sidebar-primary: 160 84% 39%;
+    --sidebar-primary-foreground: 220 16% 8%;
+    --sidebar-accent: 220 14% 16%;
+    --sidebar-accent-foreground: 215 20% 95%;
+    --sidebar-border: 220 14% 16%;
+    --sidebar-ring: 160 84% 39%;
   }
 }
 
@@ -67,49 +61,91 @@
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
+  /* Headings use deliberate weights and sentence case */
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 500;
   }
 }
 
-/* KaTeX highlight for numeric substitutions */
+/* KaTeX equations styling */
+.katex {
+  font-size: 1.05em;
+  text-rendering: geometricPrecision;
+}
+
+.katex-display {
+  margin: 0.5em 0 !important;
+}
+
+/* Highlighted mathematical derivations */
 .katex-highlight .katex .mord.text,
 .katex-highlight .katex .mord {
-  transition: color 0.15s;
+  transition: color 0.15s ease-out;
 }
 
-.katex-flash {
-  color: hsl(51, 100%, 50%) !important;
+/* Clean, non-glowing sliders */
+input[type="range"] {
+  accent-color: hsl(var(--primary));
 }
 
-/* Slider glow when active */
-input[type="range"]:active {
-  filter: drop-shadow(0 0 4px hsl(12, 100%, 50%));
-}
-
-/* Scrollbar styling */
+/* Precision scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-/* Make KaTeX block elements strictly handle their own overflow on mobile */
-.katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
-  max-width: 100%;
-}
 ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary));
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* React Flow canvas dark theme customization */
+.react-flow__background {
+  background-color: hsl(var(--background)) !important;
+}
+
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 6px !important;
+  background-color: hsl(var(--card)) !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: hsl(var(--card)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  fill: hsl(var(--muted-foreground)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: hsl(var(--secondary)) !important;
+  fill: hsl(var(--foreground)) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+/* Hide scrollbar utility */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

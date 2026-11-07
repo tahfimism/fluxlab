@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 export function AppCard({ className, children, ...props }: React.ComponentProps<typeof Card>) {
   return (
-    <Card className={cn('rounded-xl border-border/40 shadow-sm bg-card', className)} {...props}>
+    <Card className={cn('rounded-lg border-border/60 bg-card/60 transition-colors', className)} {...props}>
       {children}
     </Card>
   );
@@ -15,7 +15,7 @@ export function AppCardHeader({ className, ...props }: React.ComponentProps<type
 }
 
 export function AppCardTitle({ className, ...props }: React.ComponentProps<typeof CardTitle>) {
-  return <CardTitle className={cn('text-sm font-medium tracking-wide font-sans', className)} {...props} />;
+  return <CardTitle className={cn('text-xs font-medium tracking-tight text-foreground', className)} {...props} />;
 }
 
 export function AppCardDescription({ className, ...props }: React.ComponentProps<typeof CardDescription>) {

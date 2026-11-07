@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Activity } from 'lucide-react';
+import { SlidersHorizontal, Play } from 'lucide-react';
 import { CircuitTemplate, SweepResult, MonteCarloResult } from '@/types/circuit';
 import { lazy, Suspense } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -17,16 +17,16 @@ interface SweepAnalysisModalProps {
 }
 
 const AVAILABLE_METRICS = [
-  { label: 'Gain (Midband)', value: 'small_signal.Av_midband' },
-  { label: 'Input Impedance (Zin)', value: 'small_signal.Zin' },
-  { label: 'Output Impedance (Zout)', value: 'small_signal.Zout' },
-  { label: 'Transconductance (gm)', value: 'small_signal.gm' },
-  { label: 'Base Resistance (r_pi)', value: 'small_signal.r_pi' },
-  { label: 'Collector Current (Ic)', value: 'dc_bias.Ic' },
-  { label: 'Base Current (Ib)', value: 'dc_bias.Ib' },
-  { label: 'Vce', value: 'dc_bias.Vce' },
-  { label: 'Vc', value: 'dc_bias.Vc' },
-  { label: 'Ve', value: 'dc_bias.Ve' },
+  { label: 'Voltage Gain (A_v)', value: 'small_signal.Av_midband' },
+  { label: 'Input Impedance (Z_in)', value: 'small_signal.Zin' },
+  { label: 'Output Impedance (Z_out)', value: 'small_signal.Zout' },
+  { label: 'Transconductance (g_m)', value: 'small_signal.gm' },
+  { label: 'Input Dynamic Resistance (r_π)', value: 'small_signal.r_pi' },
+  { label: 'Collector Current (I_C)', value: 'dc_bias.Ic' },
+  { label: 'Base Current (I_B)', value: 'dc_bias.Ib' },
+  { label: 'Collector-Emitter Voltage (V_CE)', value: 'dc_bias.Vce' },
+  { label: 'Collector Voltage (V_C)', value: 'dc_bias.Vc' },
+  { label: 'Emitter Voltage (V_E)', value: 'dc_bias.Ve' },
 ];
 
 export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepAnalysisModalProps) {
@@ -53,7 +53,7 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
     setMcResult(res);
   };
 
-  const mcValues = mcResult ? mcResult.results.map(r => r.metric_value).filter(v => v !== undefined) as number[] : [];
+  const mcValues = mcResult ? mcResult.results.map((r) => r.metric_value).filter((v) => v !== undefined) as number[] : [];
   const mcMin = mcValues.length > 0 ? Math.min(...mcValues) : 0;
   const mcMax = mcValues.length > 0 ? Math.max(...mcValues) : 0;
   const hasZeroVariance = mcValues.length > 0 && mcMin === mcMax;
@@ -61,169 +61,191 @@ export function SweepAnalysisModal({ template, runSweep, runMonteCarlo }: SweepA
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px] font-mono font-bold text-muted-foreground hover:text-foreground gap-1.5">
-          <Activity className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Advanced</span>
+        <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5 font-normal">
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Parametric analysis</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-[#0A0A0B] border-border text-foreground">
+      <DialogContent className="max-w-2xl bg-card border-border text-foreground">
         <DialogHeader>
-          <DialogTitle className="text-sm font-mono tracking-widest uppercase text-primary">Advanced Analysis</DialogTitle>
+          <DialogTitle className="text-sm font-medium text-foreground flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-primary" />
+            Parametric & tolerance analysis
+          </DialogTitle>
         </DialogHeader>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as 'sweep' | 'montecarlo')} className="w-full mt-2">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="sweep">Sweep Analysis</TabsTrigger>
-            <TabsTrigger value="montecarlo">Tolerance (Monte Carlo)</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-secondary/50">
+            <TabsTrigger value="sweep" className="text-xs">Parameter sweep</TabsTrigger>
+            <TabsTrigger value="montecarlo" className="text-xs">Monte Carlo tolerance</TabsTrigger>
           </TabsList>
 
-        <TabsContent value="sweep">
-        <div className="grid grid-cols-5 gap-4 mt-4 items-end">
-          <div className="space-y-2">
-            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Metric</label>
-            <Select value={metric} onValueChange={setMetric}>
-              <SelectTrigger className="h-8 text-xs font-mono">
-                <SelectValue placeholder="Select metric" />
-              </SelectTrigger>
-              <SelectContent>
-                {AVAILABLE_METRICS.map(m => (
-                  <SelectItem key={m.value} value={m.value} className="text-xs font-mono">{m.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Parameter</label>
-            <Select value={param} onValueChange={setParam}>
-              <SelectTrigger className="h-8 text-xs font-mono">
-                <SelectValue placeholder="Select param" />
-              </SelectTrigger>
-              <SelectContent>
-                {template.components.map(c => (
-                  <SelectItem key={c.id} value={c.id} className="text-xs font-mono">{c.label} ({c.id})</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Min Value</label>
-            <Input type="number" value={min} onChange={(e) => setMin(Number(e.target.value))} className="h-8 text-xs font-mono" />
-          </div>
-          <div className="space-y-2">
-            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Max Value</label>
-            <Input type="number" value={max} onChange={(e) => setMax(Number(e.target.value))} className="h-8 text-xs font-mono" />
-          </div>
-          <Button onClick={handleSweep} className="h-8 text-xs font-mono">Run Sweep</Button>
-        </div>
-
-        {result && (
-          <div className="mt-6 border border-border rounded-sm overflow-hidden h-[300px]">
-            {result.results.length === 0 || result.results[0].metric_value === undefined ? (
-              <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
-                <span className="text-destructive mb-2">Simulation Failed or No Data</span>
-                <p>The sweep did not return valid data for the selected metric.</p>
-                <p className="mt-2 opacity-70">Check if the selected metric is applicable to this circuit, or try a different parameter range.</p>
+          <TabsContent value="sweep" className="space-y-4 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] text-muted-foreground font-medium">Metric</label>
+                <Select value={metric} onValueChange={setMetric}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select metric" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AVAILABLE_METRICS.map((m) => (
+                      <SelectItem key={m.value} value={m.value} className="text-xs">
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            ) : (
-            <Suspense fallback={<div className="h-full flex items-center justify-center text-xs font-mono text-muted-foreground">Loading plot...</div>}>
-              <Plot
-                data={[{
-                x: result.values,
-                y: result.results.map(r => {
-                  if (result.metric.includes('Av_midband') && r.metric_value) {
-                    return 20 * Math.log10(Math.abs(r.metric_value));
-                  }
-                  return r.metric_value;
-                }),
-                type: 'scatter',
-                mode: 'lines+markers',
-                line: { color: '#FF3300', width: 2 },
-                marker: { size: 6, color: '#FFD700' },
-                name: AVAILABLE_METRICS.find(m => m.value === result.metric)?.label || result.metric,
-              }]}
-              layout={{
-                paper_bgcolor: '#0A0A0B',
-                plot_bgcolor: '#0A0A0B',
-                font: { family: 'JetBrains Mono', color: '#E0E0E0', size: 10 },
-                margin: { l: 50, r: 20, t: 30, b: 40 },
-                xaxis: { title: { text: `Parameter Value (${result.parameter})` }, gridcolor: '#2A2A2D' },
-                yaxis: { title: { text: result.metric.includes('Av_midband') ? 'Gain (dB)' : AVAILABLE_METRICS.find(m => m.value === result.metric)?.label || result.metric }, gridcolor: '#2A2A2D' },
-                height: 300,
-              }}
-                config={{ displayModeBar: false, responsive: true }}
-                style={{ width: '100%', height: '100%' }}
-              />
-            </Suspense>
-            )}
-          </div>
-        )}
-        </TabsContent>
-        <TabsContent value="montecarlo">
-          <div className="grid grid-cols-4 gap-4 mt-4 items-end">
-            <div className="space-y-2">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Metric</label>
-              <Select value={metric} onValueChange={setMetric}>
-                <SelectTrigger className="h-8 text-xs font-mono">
-                  <SelectValue placeholder="Select metric" />
-                </SelectTrigger>
-                <SelectContent>
-                  {AVAILABLE_METRICS.map(m => (
-                    <SelectItem key={m.value} value={m.value} className="text-xs font-mono">{m.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Tolerance (%)</label>
-              <Input type="number" value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))} className="h-8 text-xs font-mono" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Iterations</label>
-              <Input type="number" value={iterations} onChange={(e) => setIterations(Number(e.target.value))} className="h-8 text-xs font-mono" />
-            </div>
-            <Button onClick={handleMonteCarlo} className="h-8 text-xs font-mono">Run Monte Carlo</Button>
-          </div>
 
-          {mcResult && (
-            <div className="mt-6 border border-border rounded-sm overflow-hidden h-[300px]">
-              {mcValues.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
-                  <span className="text-destructive mb-2">Simulation Failed or No Data</span>
-                  <p>The Monte Carlo simulation did not return valid data for the selected metric.</p>
-                  <p className="mt-2 opacity-70">Check if the selected metric is applicable to this circuit.</p>
+              <div className="space-y-1">
+                <label className="text-[11px] text-muted-foreground font-medium">Parameter</label>
+                <Select value={param} onValueChange={setParam}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Parameter" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {template.components.map((c) => (
+                      <SelectItem key={c.id} value={c.id} className="text-xs">
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] text-muted-foreground font-medium">Range [Min, Max]</label>
+                <div className="flex gap-1.5">
+                  <Input
+                    type="number"
+                    value={min}
+                    onChange={(e) => setMin(Number(e.target.value))}
+                    className="h-8 text-xs px-2"
+                    placeholder="Min"
+                  />
+                  <Input
+                    type="number"
+                    value={max}
+                    onChange={(e) => setMax(Number(e.target.value))}
+                    className="h-8 text-xs px-2"
+                    placeholder="Max"
+                  />
                 </div>
-              ) : hasZeroVariance ? (
-                <div className="h-full flex flex-col items-center justify-center text-xs font-mono text-muted-foreground bg-card/50 p-6 text-center">
-                  <span className="text-destructive mb-2">Zero Variance Detected</span>
-                  <p>All iterations returned the exact same value: <strong>{mcMin}</strong>.</p>
-                  <p className="mt-2 opacity-70">This usually means the selected metric is not affected by the components currently subject to tolerance, or the calculation does not vary with component changes.</p>
-                </div>
-              ) : (
-                <Suspense fallback={<div className="h-full flex items-center justify-center text-xs font-mono text-muted-foreground">Loading plot...</div>}>
+              </div>
+
+              <div>
+                <Button onClick={handleSweep} size="sm" className="h-8 w-full text-xs gap-1.5">
+                  <Play className="w-3.5 h-3.5" />
+                  Run sweep
+                </Button>
+              </div>
+            </div>
+
+            {result && (
+              <div className="h-[280px] w-full border border-border/60 rounded-lg p-2 bg-background/50">
+                <Suspense fallback={<div className="h-full flex items-center justify-center text-xs text-muted-foreground">Rendering sweep plot...</div>}>
                   <Plot
-                    data={[{
-                      x: mcValues,
-                      type: 'histogram',
-                      marker: { color: '#00BFFF' },
-                      name: 'Distribution',
-                    }]}
+                    data={[
+                      {
+                        x: result.points.map((p) => p.param_value),
+                        y: result.points.map((p) => p.metric_value),
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        line: { color: '#10b981', width: 2 },
+                        marker: { color: '#10b981', size: 5 },
+                      },
+                    ]}
                     layout={{
-                      paper_bgcolor: '#0A0A0B',
-                      plot_bgcolor: '#0A0A0B',
-                      font: { family: 'JetBrains Mono', color: '#E0E0E0', size: 10 },
-                      margin: { l: 50, r: 20, t: 30, b: 40 },
-                      xaxis: { title: { text: mcResult.metric.includes('Av_midband') ? 'Gain (V/V)' : AVAILABLE_METRICS.find(m => m.value === mcResult.metric)?.label || mcResult.metric }, gridcolor: '#2A2A2D' },
-                      yaxis: { title: { text: 'Count' }, gridcolor: '#2A2A2D' },
-                      height: 300,
+                      autosize: true,
+                      margin: { l: 48, r: 16, t: 24, b: 36 },
+                      paper_bgcolor: 'transparent',
+                      plot_bgcolor: 'transparent',
+                      font: { family: 'Inter, sans-serif', color: '#f0f2f5', size: 10 },
+                      xaxis: { title: { text: result.sweepParam, font: { size: 10 } }, gridcolor: 'rgba(255,255,255,0.06)' },
+                      yaxis: { title: { text: result.metricPath.split('.').pop() || '', font: { size: 10 } }, gridcolor: 'rgba(255,255,255,0.06)' },
                     }}
-                    config={{ displayModeBar: false, responsive: true }}
+                    useResizeHandler={true}
                     style={{ width: '100%', height: '100%' }}
+                    config={{ displayModeBar: false }}
                   />
                 </Suspense>
-              )}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="montecarlo" className="space-y-4 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-[11px] text-muted-foreground font-medium">Metric</label>
+                <Select value={metric} onValueChange={setMetric}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select metric" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AVAILABLE_METRICS.map((m) => (
+                      <SelectItem key={m.value} value={m.value} className="text-xs">
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] text-muted-foreground font-medium">Tolerance (±%)</label>
+                <Input
+                  type="number"
+                  value={tolerance}
+                  onChange={(e) => setTolerance(Number(e.target.value))}
+                  className="h-8 text-xs px-2"
+                />
+              </div>
+
+              <div>
+                <Button onClick={handleMonteCarlo} size="sm" className="h-8 w-full text-xs gap-1.5">
+                  <Play className="w-3.5 h-3.5" />
+                  Simulate
+                </Button>
+              </div>
             </div>
-          )}
-        </TabsContent>
+
+            {mcResult && (
+              <div className="space-y-3">
+                <div className="h-[240px] w-full border border-border/60 rounded-lg p-2 bg-background/50">
+                  <Suspense fallback={<div className="h-full flex items-center justify-center text-xs text-muted-foreground">Rendering distribution...</div>}>
+                    <Plot
+                      data={[
+                        {
+                          x: mcValues,
+                          type: 'histogram',
+                          marker: { color: '#38bdf8' },
+                          nbinsx: 25,
+                        },
+                      ]}
+                      layout={{
+                        autosize: true,
+                        margin: { l: 48, r: 16, t: 24, b: 36 },
+                        paper_bgcolor: 'transparent',
+                        plot_bgcolor: 'transparent',
+                        font: { family: 'Inter, sans-serif', color: '#f0f2f5', size: 10 },
+                        xaxis: { title: { text: 'Value', font: { size: 10 } }, gridcolor: 'rgba(255,255,255,0.06)' },
+                        yaxis: { title: { text: 'Count', font: { size: 10 } }, gridcolor: 'rgba(255,255,255,0.06)' },
+                      }}
+                      useResizeHandler={true}
+                      style={{ width: '100%', height: '100%' }}
+                      config={{ displayModeBar: false }}
+                    />
+                  </Suspense>
+                </div>
+                <div className="flex items-center justify-between text-xs px-2 text-muted-foreground font-mono">
+                  <span>Iterations: {iterations}</span>
+                  <span>Min: {mcMin.toPrecision(4)}</span>
+                  <span>Max: {mcMax.toPrecision(4)}</span>
+                </div>
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </DialogContent>
     </Dialog>
