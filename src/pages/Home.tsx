@@ -15,9 +15,10 @@ import {
   RotateCcw,
   Sliders,
   Activity,
-  ChevronRight,
   ExternalLink,
   Sigma,
+  LayoutList,
+  LayoutGrid,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +31,7 @@ type ActiveTopologyPreset = 'ce' | 'buffer' | 'filter' | 'cascode' | 'diode';
 export default function Home() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedFamily, setSelectedFamily] = React.useState<string>('all');
+  const [viewMode, setViewMode] = React.useState<'list' | 'grid'>('list');
   const [hoveredSpecimenId, setHoveredSpecimenId] = React.useState<string | null>(null);
 
   // Hero Master Console Active Topology & Tuning
@@ -221,7 +223,7 @@ export default function Home() {
 
   // Topology Family Categorization
   const families = [
-    { id: 'all', label: `All Networks (${circuitList.length})` },
+    { id: 'all', label: `All (${circuitList.length})` },
     { id: 'Amplifiers & RF', label: 'Amplifiers & RF' },
     { id: 'Buffers & Drivers', label: 'Buffers & Drivers' },
     { id: 'Biasing & Stability', label: 'Biasing & Stability' },
@@ -511,34 +513,64 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Screen 2: The Topology Atlas & Spec Sheet Matrix (#circuits) */}
-      <section id="circuits" className="py-16 sm:py-22 px-6 sm:px-10 border-b border-border/70 bg-[#090c13]">
+      {/* Screen 2: Circuit Directory (#circuits) */}
+      <section id="circuits" className="py-16 sm:py-24 px-6 sm:px-10 border-b border-border/70 bg-[#090c13]">
         <div className="max-w-6xl mx-auto w-full space-y-8">
-          {/* Section Header & Search */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-border/60">
+          {/* Section Header & Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
             <div className="space-y-1">
               <h2 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight">
-                Topology Atlas
+                Circuit Topologies
               </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-                40 calibrated analog circuits with vector schematic silhouettes and governing algebraic transfer equations.
+              <p className="text-sm text-muted-foreground">
+                Select a circuit to simulate, view waveforms, and explore derivations.
               </p>
             </div>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search topologies..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pl-8 text-xs bg-card/50 border-border/70 focus-visible:ring-1 focus-visible:ring-primary"
-              />
+            <div className="flex items-center gap-3">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search circuits..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 pl-8 text-xs bg-card/50 border-border/70 focus-visible:ring-1 focus-visible:ring-primary"
+                />
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="flex items-center rounded-lg border border-border/70 bg-[#07090e] p-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-secondary text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                  title="List view"
+                >
+                  <LayoutList className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === 'grid'
+                      ? 'bg-secondary text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                  title="Grid view"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Architectural Family Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
             {families.map((fam) => (
               <button
                 key={fam.id}
@@ -546,7 +578,7 @@ export default function Home() {
                 className={`text-xs px-3.5 py-1.5 rounded-md transition-colors whitespace-nowrap font-medium ${
                   selectedFamily === fam.id
                     ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-secondary/60 text-muted-foreground hover:text-foreground border border-border/50'
+                    : 'bg-secondary/50 text-muted-foreground hover:text-foreground border border-border/40'
                 }`}
               >
                 {fam.label}
@@ -554,90 +586,89 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Technical Spec Sheet Matrix */}
-          <div className="rounded-xl border border-border/70 bg-[#0a0d14] overflow-hidden divide-y divide-border/50">
-            {/* Table Header Row */}
-            <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-3 bg-[#0e131d] text-[11px] font-mono font-medium text-muted-foreground">
-              <div className="col-span-4">TOPOLOGY SPECIMEN</div>
-              <div className="col-span-2">SCHEMATIC</div>
-              <div className="col-span-4">GOVERNING FORMULA</div>
-              <div className="col-span-2 text-right">ACTION</div>
+          {/* Clean Circuit List (Spacious List View) */}
+          {viewMode === 'list' ? (
+            <div className="rounded-xl border border-border/60 bg-[#0a0d14]/60 divide-y divide-border/40 overflow-hidden shadow-lg">
+              {filteredCircuits.map((circuit) => {
+                const spec = getSpecimenSpec(circuit.id);
+                const isHovered = hoveredSpecimenId === circuit.id;
+
+                return (
+                  <Link
+                    key={circuit.id}
+                    to={`/circuit/${circuit.id}`}
+                    onMouseEnter={() => setHoveredSpecimenId(circuit.id)}
+                    onMouseLeave={() => setHoveredSpecimenId(null)}
+                    className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 sm:px-8 py-5 sm:py-6 hover:bg-[#0e1320] transition-colors"
+                  >
+                    {/* Left: Silhouette Glyph + Circuit Name */}
+                    <div className="flex items-center gap-5 sm:gap-6 min-w-0">
+                      <div className="w-16 h-12 shrink-0 flex items-center justify-center opacity-75 group-hover:opacity-100 transition-opacity">
+                        <TopologySpecimenGlyph
+                          circuitId={circuit.id}
+                          category={circuit.category}
+                          isHovered={isHovered}
+                        />
+                      </div>
+                      <span className="text-[15px] sm:text-base font-medium text-foreground tracking-tight group-hover:text-primary transition-colors truncate">
+                        {circuit.name}
+                      </span>
+                    </div>
+
+                    {/* Right: Governing Formula + Directional Arrow */}
+                    <div className="flex items-center justify-between sm:justify-end gap-6 shrink-0 pl-21 sm:pl-0">
+                      <div className="text-xs sm:text-sm font-mono text-muted-foreground group-hover:text-foreground/90 transition-colors">
+                        <RenderLatexText text={`$${spec.formula}$`} />
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
+          ) : (
+            /* Clean Circuit Grid (Spacious Card Grid) */
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              {filteredCircuits.map((circuit) => {
+                const spec = getSpecimenSpec(circuit.id);
+                const isHovered = hoveredSpecimenId === circuit.id;
 
-            {/* Specimen Rows */}
-            {filteredCircuits.map((circuit) => {
-              const spec = getSpecimenSpec(circuit.id);
-              const isHovered = hoveredSpecimenId === circuit.id;
-
-              return (
-                <div
-                  key={circuit.id}
-                  onMouseEnter={() => setHoveredSpecimenId(circuit.id)}
-                  onMouseLeave={() => setHoveredSpecimenId(null)}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-4 px-5 py-4 items-center hover:bg-card/40 transition-colors"
-                >
-                  {/* Column 1: Specimen Name & Details */}
-                  <div className="md:col-span-4 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-secondary text-muted-foreground">
-                        {spec.family}
-                      </span>
-                      <span className="text-[10px] font-mono text-muted-foreground">
-                        {circuit.componentCount} parts
-                      </span>
+                return (
+                  <Link
+                    key={circuit.id}
+                    to={`/circuit/${circuit.id}`}
+                    onMouseEnter={() => setHoveredSpecimenId(circuit.id)}
+                    onMouseLeave={() => setHoveredSpecimenId(null)}
+                    className="group relative flex items-center justify-between p-6 rounded-xl border border-border/60 bg-[#0a0d14]/70 hover:bg-[#0e1320] hover:border-primary/40 transition-all duration-200 shadow-md"
+                  >
+                    <div className="space-y-3 pr-4 min-w-0 flex-1">
+                      <h3 className="text-[15px] sm:text-base font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                        {circuit.name}
+                      </h3>
+                      <div className="text-xs sm:text-sm font-mono text-muted-foreground group-hover:text-foreground/90 transition-colors">
+                        <RenderLatexText text={`$${spec.formula}$`} />
+                      </div>
                     </div>
-                    <Link
-                      to={`/circuit/${circuit.id}`}
-                      className="font-medium text-sm text-foreground hover:text-primary transition-colors block"
-                    >
-                      {circuit.name}
-                    </Link>
-                    <p className="text-xs text-muted-foreground line-clamp-1">
-                      {circuit.description}
-                    </p>
-                  </div>
 
-                  {/* Column 2: Vector Schematic Silhouette */}
-                  <div className="md:col-span-2 flex items-center">
-                    <TopologySpecimenGlyph
-                      circuitId={circuit.id}
-                      category={circuit.category}
-                      isHovered={isHovered}
-                    />
-                  </div>
-
-                  {/* Column 3: Governing Formula in KaTeX */}
-                  <div className="md:col-span-4 space-y-1">
-                    <div className="text-xs font-mono text-foreground">
-                      <RenderLatexText text={`$${spec.formula}$`} />
+                    <div className="flex items-center gap-4 shrink-0">
+                      <div className="opacity-75 group-hover:opacity-100 transition-opacity">
+                        <TopologySpecimenGlyph
+                          circuitId={circuit.id}
+                          category={circuit.category}
+                          isHovered={isHovered}
+                        />
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                     </div>
-                    <div className="text-[10px] font-mono text-muted-foreground">
-                      {spec.gain} · Zin: {spec.zIn}
-                    </div>
-                  </div>
-
-                  {/* Column 4: Engage Circuit Link */}
-                  <div className="md:col-span-2 flex md:justify-end items-center">
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs px-2.5 font-normal border-border/80 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
-                    >
-                      <Link to={`/circuit/${circuit.id}`}>
-                        <span>Engage</span>
-                        <ChevronRight className="w-3 h-3 ml-1" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
 
           {filteredCircuits.length === 0 && (
             <div className="py-16 text-center space-y-2 border border-dashed border-border/60 rounded-xl">
-              <p className="text-sm font-medium text-foreground">No topology matched "{searchQuery}"</p>
+              <p className="text-sm font-medium text-foreground">No circuits found matching "{searchQuery}"</p>
               <button
                 type="button"
                 onClick={() => {
@@ -646,7 +677,7 @@ export default function Home() {
                 }}
                 className="text-xs text-primary hover:underline"
               >
-                Reset search filters
+                Clear filters
               </button>
             </div>
           )}
@@ -668,23 +699,23 @@ export default function Home() {
           {/* Interactive Algebraic Pipeline */}
           <div className="space-y-4">
             {/* Step Selection Tabs */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {mathSteps.map((step, idx) => (
                 <button
                   key={step.title}
                   type="button"
                   onClick={() => setActiveMathStep(idx)}
-                  className={`p-3.5 rounded-lg border text-left transition-all font-mono text-xs ${
+                  className={`p-4 rounded-lg border text-left transition-all font-mono text-xs ${
                     activeMathStep === idx
                       ? 'bg-secondary/90 border-primary text-foreground shadow-md'
                       : 'bg-[#0a0d14] border-border/60 text-muted-foreground hover:text-foreground hover:border-border'
                   }`}
                 >
-                  <div className="flex items-center justify-between pb-1">
-                    <span className="text-[10px] text-primary">0{idx + 1} / ANALYTICAL STEP</span>
+                  <div className="flex items-center justify-between pb-1.5">
+                    <span className="text-[11px] text-primary font-medium">Step {idx + 1}</span>
                     {activeMathStep === idx && <Sigma className="w-3.5 h-3.5 text-primary" />}
                   </div>
-                  <span className="font-semibold block">{step.title}</span>
+                  <span className="font-semibold block font-sans text-xs">{step.title}</span>
                 </button>
               ))}
             </div>
