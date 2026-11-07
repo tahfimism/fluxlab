@@ -59,6 +59,9 @@ interface PlotPaneProps {
   operatingPoint?: { Vce: number; Ic: number };
   showIcVce: boolean;
   showCustomPlots?: boolean;
+  activePlotTab?: 'all' | 'bode' | 'transient' | 'icvce';
+  onActivePlotTabChange?: (tab: 'all' | 'bode' | 'transient' | 'icvce') => void;
+  hideFilterBar?: boolean;
 }
 
 function ChartSkeleton() {
@@ -81,13 +84,21 @@ export function PlotPane({
   operatingPoint,
   showIcVce,
   showCustomPlots,
+  activePlotTab: controlledPlotTab,
+  onActivePlotTabChange,
+  hideFilterBar,
 }: PlotPaneProps) {
   const deferredFreqResponse = useDeferredValue(frequencyResponse);
   const deferredIcVceCurves = useDeferredValue(icVceCurves);
   const deferredTransient = useDeferredValue(transient);
   const deferredXyPlots = useDeferredValue(xyPlots);
 
-  const [activePlotTab, setActivePlotTab] = useState<'all' | 'bode' | 'transient' | 'icvce'>('all');
+  const [internalPlotTab, setInternalPlotTab] = useState<'all' | 'bode' | 'transient' | 'icvce'>('all');
+  const activePlotTab = controlledPlotTab ?? internalPlotTab;
+  const setActivePlotTab = (tab: 'all' | 'bode' | 'transient' | 'icvce') => {
+    setInternalPlotTab(tab);
+    onActivePlotTabChange?.(tab);
+  };
   const [expandedPlot, setExpandedPlot] = useState<{ title: string; data: any[]; layout: any } | null>(null);
   const [oscilloscopeMode, setOscilloscopeMode] = useState(false);
   const [timePerDiv, setTimePerDiv] = useState(1);
@@ -231,56 +242,58 @@ export function PlotPane({
     <TooltipProvider>
       <div className="h-full flex flex-col overflow-hidden bg-background">
         {/* Subtle Plot Filter */}
-        <div className="px-3 py-1 border-b border-border/40 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
-            <button
-              onClick={() => setActivePlotTab('all')}
-              className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
-                activePlotTab === 'all'
-                  ? 'bg-secondary text-foreground font-medium'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              All plots
-            </button>
-            {deferredFreqResponse.length > 0 && (
+        {!hideFilterBar && (
+          <div className="px-3 py-1 border-b border-border/40 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
               <button
-                onClick={() => setActivePlotTab('bode')}
+                onClick={() => setActivePlotTab('all')}
                 className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
-                  activePlotTab === 'bode'
+                  activePlotTab === 'all'
                     ? 'bg-secondary text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Bode
+                All plots
               </button>
-            )}
-            {deferredTransient.length > 0 && (
-              <button
-                onClick={() => setActivePlotTab('transient')}
-                className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
-                  activePlotTab === 'transient'
-                    ? 'bg-secondary text-foreground font-medium'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                Transient
-              </button>
-            )}
-            {showIcVce && deferredIcVceCurves.length > 0 && (
-              <button
-                onClick={() => setActivePlotTab('icvce')}
-                className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
-                  activePlotTab === 'icvce'
-                    ? 'bg-secondary text-foreground font-medium'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                I_C vs V_CE
-              </button>
-            )}
+              {deferredFreqResponse.length > 0 && (
+                <button
+                  onClick={() => setActivePlotTab('bode')}
+                  className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
+                    activePlotTab === 'bode'
+                      ? 'bg-secondary text-foreground font-medium'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Bode
+                </button>
+              )}
+              {deferredTransient.length > 0 && (
+                <button
+                  onClick={() => setActivePlotTab('transient')}
+                  className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
+                    activePlotTab === 'transient'
+                      ? 'bg-secondary text-foreground font-medium'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Transient
+                </button>
+              )}
+              {showIcVce && deferredIcVceCurves.length > 0 && (
+                <button
+                  onClick={() => setActivePlotTab('icvce')}
+                  className={`text-[11px] px-2 py-0.5 rounded transition-colors whitespace-nowrap ${
+                    activePlotTab === 'icvce'
+                      ? 'bg-secondary text-foreground font-medium'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  I_C vs V_CE
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Charts Scroll Container */}
         <Suspense fallback={<ChartSkeleton />}>
